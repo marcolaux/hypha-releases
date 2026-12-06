@@ -4,6 +4,13 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-06
+
+### Fixed
+
+- Daily Notes stream now updates live when changes arrive from another device, without closing and reopening.
+- iOS no longer prompts to unlock with Keychain after locking the screen when Auto-Lock and Face ID are off.
+
 ## [1.0.2] - 2026-12-06
 
 ### Added
