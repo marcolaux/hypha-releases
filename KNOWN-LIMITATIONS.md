@@ -84,17 +84,11 @@ does not carry) and is reported to hang without answering; the app gives up
 after 8 seconds and falls back to the place you typed, so the weather is still
 recorded — but *Use my location* may simply not produce a position on a Mac.
 
-**Search by meaning is off since 0.99.47, on every device.** The engine it ran
-on (Microsoft's ONNX Runtime) and its language model left the app, and nothing
-replaces them yet; the feature returns with a new engine in a later version.
-Until then search finds notes by their words, Settings → Search says the
-feature is temporarily unavailable, the Connections sidebar shows no related
-notes, and the note map opens on Links. In a vault without a passphrase the
-meaning index a device already holds is kept, not deleted; a vault with a
-passphrase clears it at every lock and start, as it always has, and nothing
-rebuilds it until the new engine. A device still on 0.99.46 or older keeps searching
-by meaning, and keeps the engine (with what the next two paragraphs say about
-it) until it is updated.
+**Search by meaning runs locally on `llama.cpp` and a bundled Granite GGUF model (from 1.0.0).**
+ONNX Runtime left the app permanently in 0.99.47; the replacement engine is
+compiled without networking support and makes no network calls. While a vault
+is unlocked, its embedding index lives inside the keyed database and is cleared
+on lock and on startup of a locked vault.
 
 **ONNX Runtime's own telemetry shipped on, in the 0.99.25 to 0.99.30 desktop and iPhone/iPad
 builds.** Search by meaning runs a Microsoft embedding engine (ONNX Runtime), and its
@@ -126,31 +120,20 @@ took — the list is under *What is deliberately absent* at the end.
 
 **Vault names are stored in the clear** in the local registry. This is needed for iOS so the share functionality lets the user choose a vault right in the share menu.
 
-**There is no recovery for a forgotten passphrase.** None. Nobody can reset it,
-including the author, because nobody else has anything to reset. This is the
-direct cost of there being no server. What there is: a device that keeps the
-vault's key in its keychain keeps the passphrase beside it, and Settings →
-Security → Show passphrase reads it back. On a Mac and an iPhone that
-read always asks the device owner first: Touch ID / Face ID, falling back to
-the login password or the passcode. A Mac or iPhone that cannot ask at all
-(no password, no passcode) refuses. **Windows, Linux and Android show it
-without a prompt** — Electron has no OS prompt to show there, and the Android
-spike's keychain bridge has no gate yet. Copy puts the words on the clipboard
-for one minute: on a Mac marked concealed so clipboard managers skip them, on
-an iPhone for this device only. The words leave the screen after a minute or
-when the window loses focus. A device that never kept the key (the opt-in off,
-a Linux desktop without a keyring) has nothing to show.
-
-Keeping the words at all is the same bet Anytype makes (it keeps the recovery
-phrase in the keychain on every platform). It adds little for someone who can
-already read this device's keychain — the vault key sits next to it — but six
-words are easy to photograph and open every device and backup until the
-passphrase is changed. That is why the display is gated, not the storage.
+**There is no server-side recovery.** Every Hypha 1.0 vault generates a 24-word
+paper recovery key that lets you recover access, remove lost devices, or trigger
+remote erase (and an admin can replace it under Settings → Security). If you
+lose all of your devices and also lose the 24-word recovery key, nobody can
+reset or recover the vault, including the author — this is the direct cost of
+having no server. Keep the 24 words written down somewhere safe, and keep your
+own backups.
 
 **The cryptography has not been independently audited.** It uses standard
-primitives — libsodium, Argon2id, XChaCha20-Poly1305, Noise-XX, BLAKE2b — rather
-than invented ones. That is a much weaker claim than "audited", and it is the
-only claim being made.
+primitives — libsodium (`X-Wing` ML-KEM-768 + X25519, Ed25519,
+XChaCha20-Poly1305, ChaCha20-Poly1305, BLAKE2b, Argon2id) and `Noise_XX` —
+rather than invented ones. That is a much weaker claim than "audited", and it
+is the only claim being made. See `SECURITY.md` for the exact post-quantum
+confidentiality and classical signature/transport boundaries.
 
 ---
 
@@ -160,7 +143,10 @@ only claim being made.
 
 **A revoked relay deletes its copy only when it hears the order.** It deletes
 the vault the next time an Owner device of that vault connects to it; until
-then it keeps the encrypted copy. A relay running an older version never
+then it keeps the encrypted copy. If "Delete its copy" is chosen only after
+the relay was already removed, the order is lost (see "An order to erase a
+removed device's copy may not be carried out" below): run `hypha-peer leave
+<vault>` on the relay to delete its copy. A relay running an older version never
 deletes, and a LAN relay that forwards to hypha's server leaves the server's
 copies in place. Revoking, then rotating the owner key, then connecting again
 by hand is refused — run `hypha-peer leave <vault>` on the relay first.
@@ -230,7 +216,8 @@ run yourself on the same host as hypha's service is removed from this vault's
 relay list with it — re-adding it by hand puts it back.
 
 **In a vault you share, a member with an altered app can take the owner's place.**
-Found and confirmed by test on 2026-11-18; no release fixes it yet. Who is an
+Found and confirmed by test on 2026-11-18. It is not fixed in the 0.99 versions;
+version 1.0 replaces the part of the app it lives in. Who is an
 Owner, and who has been removed, are entries in the vault's synced data that
 other devices do not check against the owner's signature. A member running a
 deliberately altered copy of the app can therefore mark its own device as an
@@ -241,6 +228,21 @@ the app: a backup made before the change still opens with the old passphrase.
 It can also keep an Owner's wipe order from reaching a lost device. This needs
 someone you invited and an altered app; a vault that holds only your own devices
 is not affected. A member cannot forge a wipe order: that check holds.
+
+**An order to erase a removed device's copy may not be carried out.** Found on
+2026-11-18 by reading the code and by two test probes; not yet confirmed in the
+running app, and not fixed in the 0.99 versions. When you remove a device and
+ask for its copy to be erased, the order is signed, and the removed device
+checks the signature before it erases anything. In the form the app has written
+since owner key rotation was added, that check can fail although the order is
+genuine — in any vault, with nobody attacking. Four cases are known: the
+removed device meets the vault again and is handed the order; it reads the
+order from the vault's own device list; the order was signed again after the
+owner key was rotated; and "Delete its copy" is chosen for a relay that had
+already been removed, where the order is lost before it is sent. In each case
+the device is still removed from the vault, but it keeps the notes it already
+had. Until this is fixed, treat a lost device as still holding its copy: what
+protects it is the device's own lock, not the erase order.
 
 **Revoking a device is not instant everywhere.** Revoking is a row in the
 vault's own device list, and it works by replicating: every device that receives
@@ -415,6 +417,30 @@ standard account, have been proven on the developer's Mac only; a copy older
 than 0.98.9 that came back on the same version after "updating" needs one fresh
 install from the DMG.
 
+**On the iPhone and iPad, a vault can be damaged when iOS ends the app's page
+in the middle of a write.** Found by test on 2026-11-24, on an iPhone 13 mini:
+when the process that shows the app is ended while a change is being written,
+the vault's database can come back "database disk image is malformed". The
+journal that would undo the half-written change is still on the disk and is
+never used — the storage layer the phone's database runs on answers a question
+wrongly at the next start (a defect of the bundled SQLite build on this kind of
+storage, since corrected by its authors). Ended on purpose at random moments,
+the database was damaged within 2 to 136 tries, sooner the larger the change
+being written. How often iOS does this in ordinary use is not known. Nothing
+written before the interrupted change is touched, the start screen's "Recover
+what is readable" applies (below), and another device, a relay or a backup
+holds the rest. Not fixed in the 0.99 versions: in 1.00 the database leaves
+the page for a native one, which came through 3,000 such endings on the same
+phone without damage.
+
+**On the iPhone and iPad, a large backup cannot be restored.** The restore
+reads the whole backup inside the app's page. Tried once on 2026-11-24 on an
+iPhone 13 mini with a made-up vault of about 5,000 notes (a backup of 123 MB):
+iOS ended the page for memory after five seconds and nothing was restored; a
+backup of about 1,300 notes (29 MB) restored in ten seconds. Where the limit
+lies is not measured. Restore such a vault on a computer and let the phone join
+it. Not fixed in the 0.99 versions.
+
 **On the iPhone and iPad, the vault's "Reclaim storage" compaction has not yet
 run on a device.** 0.99.31 withheld the monthly offer and the Settings →
 Storage button on the phone; since 0.99.32 they are back in the copy-and-swap
@@ -424,8 +450,9 @@ if that start fails). All of that has run only in a headless browser on the same
 stack; a phone has still to confirm it. The in-place rewrite it replaced had
 been offered to an iPhone vault that came back "database disk image is
 malformed" on 2026-10-27 — its damage sat in the search indexes and the
-recovery copy lost nothing — and whether that rewrite caused the damage is
-still not known.
+recovery copy lost nothing. A cause that fits it was found on 2026-11-24 (the
+entry above); whether it was that or the rewrite that damaged that vault
+cannot be told afterwards.
 
 **On the Mac, Windows and Linux, the compaction's snapshot and check has run
 only in the test suite.** Since 2026-10-29 "Reclaim storage" keeps a checked
@@ -443,6 +470,14 @@ copy unless another device or a backup does. Search, previews and tasks are
 rebuilt on the next start. The copy is only offered when SQLite's own check
 passes on it.
 
+**A vault with many hundreds of notes may not start on a small iPhone.** The
+app builds a row for every note of the note list when it starts — also while
+the list is not on screen — and the page runs out of memory. Seen on
+2026-11-24 on an iPhone 13 mini with a made-up vault whose list held about 930
+notes: the app never got past its start. Daily notes are not in that list.
+Where the limit lies on which phone is not measured; the desktop builds its
+list the same way and has the memory for it. Not fixed yet.
+
 **On the desktop, each vault runs in its own background process** (since
 September 2026), and every window of that vault talks to it rather than opening
 the vault itself. Activity Monitor or Task Manager therefore shows several
@@ -452,11 +487,21 @@ hypha processes.
 
 ## Features that are present but incomplete
 
+**An erased device deletes its copy only once everything on it is confirmed held elsewhere.** "Revoke and delete" removes the device and orders its copy erased. The next time that device syncs it locks the copy for good and destroys the key that opens it, at once. It deletes the files and the remaining keys when the vault's relay, or a member that is neither the device that gave the order nor one that device admitted, confirms it holds every change stored there. Until then the copy stays on the device as ciphertext nothing on it can open. Three cases never reach deletion on their own: a vault whose only other devices were all admitted by the one giving the order and that has no relay; a change the erased device made that never synced (the other devices no longer accept anything from it); and a device that never connects again. An erase order signed with the recovery key deletes the copy at once in every case: Settings → Sync → Devices → a device's ⋯ → "Erase with recovery key" takes the vault's 24 words, and "Revoke and delete" offers it first when nothing could confirm that device's copy. It also finishes a copy an earlier order left locked. It cannot be undone, and what only that device held is lost with it.
+
+**A device that was only removed does not hear a later erase order.** A removed device stops syncing for good, so an order to erase its copy given after the removal never reaches it — not one signed with the recovery key either, which is why the app does not offer it for a device that is only revoked. Use "Revoke and delete" or "Erase with recovery key" in one step. The same holds for a device marked lost or stolen while recovering with the 24 words: it is removed at once and reads nothing written afterwards, but it keeps the copy it had. To have a stolen device delete its copy, recover without marking it and then use "Erase with recovery key" on it.
+
+**An erased vault leaves its entry until a window removes it.** When the copy is deleted while the app shows the vault, the window removes the vault from this device and the next start says so. If two windows have the vault open, neither removes it: both show "This copy was erased", and "Remove" works once one is closed. The now-empty vault folder keeps a one-line marker file until then.
+
+**Locking a vault without Touch ID or Face ID armed is a window lock, not a key boundary.** When biometric unlock is turned off, the vault's at-rest key remains readable from the device's OS keychain without a prompt so the vault can reopen smoothly. Turn on Touch ID / Face ID in Settings → Security when you want unlocking (and turning biometric unlock back off) to require physical presence.
+
+**A relay in `grace-readonly` rejects new writes, including membership removals.** While a hosted relay is in its 60-day read-only grace window, devices can still read and sync directly peer-to-peer, but new signed changes (including removals) must reach peers directly or wait until the relay is active again.
+
 **A dismissed connection suggestion is remembered on that device only.** When you dismiss "Projects → …" under a note's properties, that device stops suggesting it for that note; your other devices still offer it. Suggestions read note titles and links on the device; nothing is sent anywhere.
 
 **Title suggestions need Apple Intelligence.** "Generate title" runs on the device's own model only: on Windows, Linux and a Mac without Apple Intelligence it is not offered, and with Apple Intelligence turned off its menu rows say so. German suggestions sometimes put words in an odd order.
 
-**The day's timeline shows what has a time.** A task's creation, a new link, a tag and a bookmark have no recorded time, so they do not appear. Edits made on another device show only as the note's last edit, and comments appear only for the last couple of weeks of loaded chat.
+**The day's timeline shows timestamps recorded from this build forward.** Tasks created, links, tags, and bookmarks added, and edits made on other devices now appear on their day, and comments and chat load for any past day. Older tasks, links, tags, and bookmarks created before this update have no recorded creation time and do not appear retroactively; after a storage compaction, a later rebuild loses per-minute edit activity from before the snapshot.
 
 **An older build of Hypha shows your templates as ordinary notes.** Templates are now a kind of note rather than a note tagged "template", and an app from before that change does not know the kind: on it they appear in All Notes, in search, on the map and in the tasks list, and its Templates list is empty because the tag is gone. Update every device. A template made on an older build still arrives as a tagged note and is converted the next time the newer build syncs.
 
@@ -479,14 +524,26 @@ rather than a total that leaves it out. A rollup cannot add up its own value dow
 project's total over every level of sub-projects): a property that reads itself shows `#CYCLE!`, and a chain of more
 than eight rollups and formulas reading one another shows `#NUM!`.
 
-**A few Markdown constructs still paste as their raw text.** Footnotes (`[^1]`), headings underlined with
-`===` or `---`, code indented by four spaces, and inline `$math$` are not converted when Markdown is
-pasted or imported, and a `[[wiki link]]` pasted from another app becomes its plain text (there is no
-note to point it at). Paste them into a code block, or retype the heading with `#`.
+**Inline `$math$` is kept as code, not drawn as a formula.** Pasted or imported, `$x^2$` becomes inline code holding
+what was written (a `$$` block becomes a code block the same way), and it leaves as inline code when the note is
+exported. Text indented by four spaces is only taken for code when Markdown is imported or the paste has other
+Markdown in it — indentation alone does not make a paste Markdown.
+
+**A pasted `[[wiki link]]` links only a note it names exactly.** It becomes a link when one note has that title
+(ignoring case when no title matches exactly). A title that names no note, or more than one, stays plain text;
+pasting never creates a note. Link it by hand with `@` or `[[`.
+
+**A footnote's text is plain text, and it stays with its note.** The text under a note is not formatted — Markdown
+typed into it is kept as typed and exported as typed — and a link in it cannot be clicked. A footnote copied into
+another note arrives as a number with an empty text (pasting it as Markdown, with its `[^1]: …` line, brings the text).
+A footnote label with a space in it (`[^my note]`) is not read as a footnote. The text of a footnote you delete is
+removed when you leave the note; if the app quits first it stays in the note's data, hidden, and is not in search or
+exports.
 
 **The note map's Links view draws the links Hypha has recorded, which are not exactly the `[[links]]` in your notes.** A link added
-only from a note's footer is drawn though it is not in the text, and a link you removed from the footer stays removed even if the
-text still holds it. Links already in your notes are recorded once, in the background, the first time a vault is opened and
+only from a note's footer is drawn though it is not in the text. Removing a link from the footer also takes it out of the text
+(the words stay); on a note that cannot be edited — an archived one — only the footer's link is removed, and the link in the text
+brings it back the next time the note is opened. Links already in your notes are recorded once, in the background, the first time a vault is opened and
 unlocked after the update, so a large vault fills in over a minute or so. Notes that are archived or in the trash are left out
 of the map. A link you removed on one device can come back from another device that had not yet received the removal when it
 recorded your notes' links, the same way opening a note that still contains the link would bring it back.
@@ -502,11 +559,12 @@ item or the text below the list), A is converted as a whole, its line included, 
 along unchanged: a list item cannot be split between its line and its sub-items. Start the selection on
 A's own line, or convert the sub-items on their own.
 
-**Changing one item in the middle of a list can detach comments on the items after it.** Turning a list item
-into a quote, heading or another kind of list splits the list in two, and under sync the half after the
-cut is written anew, so a comment anchored in those later items loses its place and is shown with its
-quoted text instead of a highlight. Comments on the items before the cut, and on the converted item's own
-text when it stays in place, are kept.
+**A comment can lose its place when the note holds the same words twice.** A comment follows its text when
+a block is split, turned into another kind of block, dragged, or moved as a table row. When that edit was
+made by a device that has not been updated, or arrives while the note is closed, the comment is found again
+by its text and the words around it. If the same passage occurs more than once and the surrounding words no
+longer tell the two apart, the comment is shown with its quoted text instead of a highlight rather than
+attached to a guess. A passage longer than about 2,000 characters is not found again this way.
 
 **The table move keys can be taken by the system on Linux.** A table row or column moves with ⌘⌥⇧ and an
 arrow (Ctrl+Alt+Shift on Windows and Linux). Several Linux desktops (GNOME, KDE) use Ctrl+Alt+Shift with an arrow to
@@ -649,6 +707,8 @@ list.** An archived note's computed fields are left out of the export.
 **Two windows on the same note inside one save delay keep the later save's
 caret, not the later visit's.** The window you left last does not always win
 the remembered position; the difference is bounded to under a second.
+
+**Upgrading a 0.99 vault into 1.00 does not migrate chat messages, comments, or older note history.** Those stay untouched inside the local 0.99 vault files on disk while notes, tags, notebooks, settings, and attachments move into 1.00. On iOS, in-place migration of a 0.99 database left with an uncheckpointed rollback journal has not yet been tested on hardware (use a 0.99 backup if read-only open refuses it).
 
 ---
 
