@@ -4,6 +4,21 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-06
+
+### Added
+
+- Offline 0.99 merge banner adds a Discard button to skip pending edits without touching 0.99 files.
+- Vaults already upgraded to 1.0.x offer one-tap import of missing 0.99 chat messages and note comments.
+
+### Fixed
+
+- 0.99 upgrades and merges now carry over chat messages, note comments, replies, reactions, resolves, and room settings.
+- Live sync now updates notes, open editors, and sync status in real time without restarting, keeping LAN and peer connections open.
+- Sync no longer shows false or stacked error toasts when a peer disconnects cleanly or another transport is healthy.
+- Mobile 0.99 merge banner sits below the top bar clear of the dock and stays visible if a peer disconnects.
+- Already-converted 0.99 vaults no longer reappear when tapping New vault.
+
 ## [1.0.1] - 2026-12-06
 
 ### Added
