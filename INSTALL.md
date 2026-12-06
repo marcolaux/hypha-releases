@@ -14,7 +14,7 @@ Downloads: <https://github.com/marcolaux/hypha-releases/releases>
 
 ## macOS
 
-**Requirements: an Apple-silicon Mac (M1 or later), macOS 12 Monterey or newer.**
+**Requirements: an Apple-silicon Mac (M1 or later), macOS 13 Ventura or newer.**
 
 Intel Macs are not supported and there is no Intel build. This is deliberate,
 not an oversight.
