@@ -4,6 +4,62 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+### Added
+
+- Sync 1.0: signed membership with admin, writer and reader roles, 24-word recovery keys, 6-digit pairing codes (live, short code and QR) and live cursors.
+- Search by meaning returns with a new on-device engine and bundled language model, with no telemetry or network access.
+- Large attachments over 4 MiB are split into 1 MiB encrypted chunks for faster, resumable sync.
+- Automatic in-place upgrade from Hypha 0.99 vaults on desktop and iOS, keeping existing 0.99 files untouched and offering one-tap merge for offline edits.
+- Native iOS 26 Liquid Glass floating dock, top bar, vault switcher strip with pull-up drawer and drag reorder, native menus and native alerts.
+- German localization for iOS widgets, Control Center controls, Live Activities and native pairing prompts on macOS and iOS.
+- Multi-vault Control Center quick capture on iOS (open vault, ask each time or fixed vault).
+- Footnotes: add one from the editor, the phone's + sheet or Markdown paste; searchable and exported as Markdown footnotes.
+- Email and phone properties, checked as you type, with actions to write, call and copy.
+- Contacts: Organization type, email field, Mobile, Landline and Work numbers, several roles, and linked organization contacts.
+- TV series have a "Where I left off" field.
+- "Open in new tab" in note and Trash menus on desktop and iPad, for one note or several.
+- On desktop, drag notes out of Home's Recent and Activity rows.
+- Daily timeline now shows tasks, links, tags, bookmarks, edits from other devices, comments and chat.
+- Settings → Security: admins can replace the 24-word recovery key; the old one stops working at once.
+- Settings → Sync → Devices: erase a device's copy with the 24-word recovery key, or mark lost devices during in-place recovery.
+- Publishing: optional bucket path and clean-URL (no `index.html`) switches under Settings → Publishing → Advanced.
+
+### Changed
+
+- Self-hosted relays require a fresh 1.0 data directory; a 1.0 relay refuses to start on a 0.99 directory.
+- Pasted `[[wiki links]]` link automatically when one note has that title; removing a footer link keeps the words.
+- Markdown paste and import now read underlined headings, indented code and footnotes; inline `$math$` stays as code.
+- ⌘N or Ctrl+N on a type's page makes a note of that type.
+- One-time reminders and "Until" notices are deleted shortly after their time has passed; repeating and done ones stay.
+- Erasing a removed device locks it at once and deletes its files once its edits are confirmed elsewhere.
+- The 24 recovery words accept numbered, newline or comma-separated paste and name any wrong word by number.
+- "Add a vault" offers "Join from another device" even while 0.99 vaults wait to be upgraded.
+- Opening an invite for an existing vault offers to open it or replace it instead of creating a duplicate.
+- Desktop: tray Lock locks every open vault window; windows show vault and section titles; Quick Capture opens on the active display.
+
+### Fixed
+
+- Comments stay anchored when a block is split, converted, dragged or moved as a table row.
+- A task created by pressing Enter after another task now appears in task lists.
+- A snoozed one-time reminder fires again at the snoozed time.
+- The table of contents opens the right heading when two share a name, including inside folded sections.
+- Copying link text as plain text no longer appends the address in brackets.
+- File names such as `test.md` are no longer turned into web links.
+- Mac: clicking the Dock icon restores a minimized window instead of opening another one.
+- Desktop: context menus show check marks beside icons and colours; Quick Capture guards IME input and Escape; Attachments toolbar wraps cleanly.
+- iPhone & iPad: 44 px touch targets, iPad Settings width limits, horizontal scroll swipe guards, Board/Calendar contrast, and privacy cover over native chrome.
+
+### Security
+
+- Hybrid post-quantum key encapsulation (X-Wing: ML-KEM-768 + X25519) now wraps vault read keys, pairing secrets and relay subscription keys.
+- Native iOS Vault Host moves vault keys, encrypted databases, publishing and pairing prompts outside the WebView.
+- Turning off Touch ID / Face ID unlock in Settings requires biometric confirmation on macOS and iOS.
+- Face ID / Touch ID unlock falls back to the device passcode or Mac password when biometrics are unavailable, and stays locked otherwise.
+- Turning on Face ID / Touch ID verifies biometrics first, and binds the iOS keychain item to biometric access.
+- A Mac with its lid closed unlocks a Touch ID vault with the login password.
+
 ## [0.99.47] - 2026-11-19
 
 ### Removed
