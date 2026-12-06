@@ -4,6 +4,24 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Added
+
+- Live device pairing over LAN and internet: scan one QR code or paste one link, enter the 6-digit code and confirm.
+- Offline QR-code pairing stays available behind a quiet link when no network is available, with larger QR codes and plain step labels.
+- Upgrading a second or additional 0.99 vault can reuse an existing 24-word recovery key instead of writing down a new one.
+
+### Changed
+
+- Add Device on desktop and mobile now passes the vault's real name into invites, keeps an unused invite per role without re-minting on name edits, and guards active pairings against accidental dismissal.
+- Cancelled unused invites no longer count toward the invite rate limit, and a failed live join offers one-tap retry without re-scanning.
+- Upgrading a synced 0.99 vault no longer asks for an optional handoff link before pairing, routes scanned invite links into the upgrade flow, and shows catch-up status before offering the merge banner.
+
+### Fixed
+
+- Add Device no longer displays a 12-character short code that joining devices could not scan or open.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
