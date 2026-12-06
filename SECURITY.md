@@ -27,111 +27,124 @@ Claiming precisely matters more here than claiming strongly.
 
 **What is protected**
 
-- **Note titles and bodies are encrypted at rest**, with a key derived from your
-  passphrase (Argon2id) and sealed with XChaCha20-Poly1305. Titles live in a
-  cipher column; bodies are sealed CRDT snapshots.
-- **Attachments are encrypted at rest**, and addressed by the hash of their
-  ciphertext.
-- **Sync traffic is end-to-end encrypted** between paired devices, over a Noise
-  handshake. There is no server that can read it, because there is no server.
+- **Vault content is encrypted at rest and in transit.** Vault data lives in a
+  keyed SQLCipher database (`better-sqlite3-multiple-ciphers` on desktop,
+  `sqlite3mc` on iOS) with content chunks sealed using XChaCha20-Poly1305 AEAD
+  with context-bound associated data (scope, epoch, author, and item id).
+  Attachments are encrypted at rest and content-addressed by ciphertext hash;
+  files over 4 MiB are split into 1 MiB encrypted chunks.
+- **Hybrid post-quantum key confidentiality (X-Wing: ML-KEM-768 + X25519).**
+  Every vault read key wrap, pairing discovery secret, and hosted subscription
+  key uses the X-Wing hybrid KEM (`draft-connolly-cfrg-xwing-kem` via
+  `libsodium-wrappers-sumo`), combining ML-KEM-768 with X25519 and binding key
+  wraps to the recipient and membership log context. Recorded ciphertext and
+  key handovers therefore resist "harvest now, decrypt later" attacks even if
+  classical discrete-log cryptography is later broken, provided either
+  ML-KEM-768 or X25519 holds.
+- **Signed membership and verified pairing.** Vault membership (`admin`,
+  `writer`, `reader`) is governed by a hash-linked, Ed25519-signed log. Pairing
+  uses commitment + typed 6-digit SAS verification across live Noise, short
+  code, and offline QR carriers, and removing a device rotates the vault's read
+  key so revoked devices cannot decrypt future epochs.
+- **End-to-end encrypted sync and strictly blind relays.** Devices sync directly
+  over a `Noise_XX` handshake, or through an optional self-hosted or hosted
+  relay. The relay never holds vault read keys and encrypts its own stored
+  metadata per scope with a local `0600` key; wake pushes carry no note
+  content.
+- **Process/host isolation for vault keys on both desktop and iOS.** On desktop,
+  each unlocked vault's engine, database, and keys live in a dedicated Vault
+  Host utility process rather than the renderer window. On iOS, vault keys,
+  encrypted databases, S3 publishing, and native pairing/trust prompts run in
+  the native iOS host outside the WebView.
+- **On-device search by meaning with no network access.** Semantic search runs
+  locally through `llama.cpp` and a bundled Granite GGUF model compiled without
+  networking support.
 - **There is no account, and no telemetry, analytics or crash reporting of
-  hypha's own.** Two exceptions are on record: ONNX Runtime's engine telemetry
-  shipped on in 0.99.25–0.99.30 (off since 0.99.31; on Windows it reported
-  through the system's event tracing until 0.99.46; no build carries the
-  engine since 0.99.47), and the hosted beta's
-  enrolment service sees your key's public half, byte volumes and address.
-  Everything else that leaves a device is a feature you turned on or an
-  action you took; the known-limitations page lists them.
+  hypha's own.** Two historical/optional exceptions are on record: ONNX
+  Runtime's engine telemetry shipped on in 0.99.25–0.99.30 (off since 0.99.31;
+  on Windows it reported through Windows event tracing until 0.99.46; ONNX
+  Runtime was removed permanently in 0.99.47), and the optional hosted beta
+  relay/enrolment service sees your public sync key, route tags, byte volumes,
+  and IP address. Everything else that leaves a device is a feature you turned
+  on or an action you took; the known-limitations page lists them.
 
 **What is not protected, and you should assume is readable**
 
-- **Everything that is not a note.** Tag names, notebook names, reminder titles
-  *and* descriptions, settings values, attachment filenames, MIME types, sizes
-  and plaintext hashes are stored **in the clear** inside the database file
-  (which is itself keyed). Only notes, chat messages, comments and what a file
-  was read as (a picture's description, the text read off a picture or out of
-  a PDF) are sealed.
-- **Vault names**, which sit in the clear in the local registry. This was a
-  decision, not an oversight.
-- **A backup file** carries the vault credential (it must restore on any
-  device with the passphrase, so the passphrase's strength is the backup's).
-  A device that can keep a backup key in its keychain writes the rest as one
-  sealed body (format v2); a device that cannot still writes the older format,
-  with all of the above in the clear. Treat a backup as sensitive even though
-  the notes inside it are encrypted. `docs/BACKUP-CONFIDENTIALITY.md` is the full accounting, taken by
-  exporting a vault and reading the bytes rather than by reading the code.
-- **Metadata about your activity** — how many notes you have, when they changed,
-  how big your attachments are — is visible to anything that can read the
-  database file.
-- **Anyone with your passphrase and your device.** There is no second factor.
-- **A search index and, where semantic search is on, an embedding index, both
-  over plaintext, inside the encrypted database file.** They are cleared when
-  the vault locks and rebuilt after unlock. Until the lock — including after a
-  crash or a force-quit — a copy of every note's text is in that file, protected
-  by the database key (kept in the OS keychain) and not by your passphrase.
-  Both are cleared when the vault locks and again at every start of a sealed
-  vault, so after a crash the stale copy lasts until the next launch
-  (`docs/history/SECURITY-AUDIT-2026-08-25.md`, lane D).
-- **Attachment names on the sync wire and in a relay's blob store** are a
-  hash of the file's plaintext — a "do you have this exact file" oracle for
-  anyone who can see a frame or list the directory. On disk every device names
-  new blobs by their ciphertext hash (§4ak); addressing them by ciphertext on
-  the WIRE exists but stays off by default (`VITE_HYPHA_ATT_CIPHER_ADDRESSING=1`
-  at build time — one variable for the renderer, main and the vault host since §4oy)
-  until every device in a vault runs a build that can read it.
-- **Anything that can run code in a window** — a renderer XSS — can read every
-  note the vault's API hands that window while the vault is unlocked, which is
-  all of them. On desktop it can no longer read the keys themselves: since
-  §4km each unlocked vault's keys live in its own background process (the
-  Vault Host), which gets the database key and the vault key from the OS
-  keychain through the main process, and the main process refuses a window
-  both. So an XSS cannot carry the database key off to decrypt the file later,
-  and after a lock it cannot decrypt without the passphrase — **unless you
-  turned on "Unlock with keychain"** under Settings → Security, in which case
-  it can ask the host to unlock from the keychain, as the app does (turn on
-  "Ask for Touch ID / Face ID" beside it to put a fingerprint in front of that). What a window still holds: this
-  device's signing key and, on the owner's device, the owner key and the room
-  secret — enough to invite or revoke devices as this device, not to decrypt
-  anything. On iOS the WebView is the host, so none of this separation exists
-  there. That is why synced note content is treated as untrusted input
-  (external images are not fetched without your say-so, embeds cannot open
-  windows or take permissions).
+- **Classical signature and transport-metadata boundaries (post-quantum scope).**
+  X-Wing protects **confidentiality** of vault keys and payloads against
+  harvest-now-decrypt-later quantum adversaries, but **Ed25519 signatures**
+  (membership log and authority verification) and **`Noise_XX` (X25519)
+  transport encryption** remain classical. A future cryptographically relevant
+  quantum computer could forge active signatures in real time or decrypt
+  recorded `Noise_XX` transport framing (packet sizes, timing, and peer routing
+  metadata), though the inner X-Wing key wraps and 256-bit XChaCha20-Poly1305
+  content encryption keep vault payloads confidential.
+- **Local metadata and search indices while unlocked.** Vault names sit in the
+  clear in the local registry (so the OS share sheet and widgets can list them).
+  Inside the keyed vault database, the full-text search index and embedding
+  index cover plaintext while the vault is unlocked; both are cleared when the
+  vault locks and again on startup of a locked vault (after a crash or
+  force-quit, a stale copy remains in the keyed database until the next launch).
+- **A backup file** carries the encrypted vault export and should be treated as
+  sensitive even though its contents are sealed. `docs/BACKUP-CONFIDENTIALITY.md`
+  gives the full accounting.
+- **Traffic and relay metadata.** A relay or network observer can see connection
+  timing, byte volumes, IP addresses, and (on a relay) opaque scope/route tags
+  and device public keys. On a LAN, discovery announces a vault discovery tag,
+  device public key, and port.
+- **Anyone with your unlocked device, or your 24-word recovery key.** Whoever
+  holds your 24-word recovery key can recover admin access to the vault,
+  including removing lost or stolen devices and rotating keys.
+- **Anything that can run code inside an unlocked UI window (renderer/WebView
+  XSS).** Although vault keys live in the desktop Vault Host process and the
+  native iOS host rather than the renderer/WebView, a script running inside an
+  unlocked window can still call the vault API to read notes while the vault is
+  unlocked. Disabling Touch ID / Face ID unlock in Settings requires biometric
+  confirmation on macOS and iOS so a page script cannot silently disarm lock
+  protection. Synced note content is treated as untrusted input (external images
+  are not fetched without consent; embeds cannot open windows or take
+  permissions).
 
 **What has not been established**
 
 - **The cryptography has not been independently audited.** It is built from
-  standard, well-regarded primitives (libsodium, Argon2id, XChaCha20-Poly1305,
-  Noise-XX) rather than invented ones, and that is a much weaker statement than
-  "audited". Nobody outside this project has reviewed how they are composed.
-  An internal audit on 2026-08-25 (`docs/history/SECURITY-AUDIT-2026-08-25.md`) found
-  real problems in how they are composed. Several are fixed since — the
-  context binding (AAD) is on for every sealed field, and a joining device no
-  longer shows its invite to a peer that has not proven it is an owner — but
-  not all: the passphrase KDF runs at libsodium's *interactive* cost (a
-  measured choice: the moderate cost took 16 s per unlock on a phone) while
-  its verifier still travels in backups and invite links. The audit document
-  carries the status of each; do not read "standard primitives" as "composed
-  correctly".
-- **Where sync has been run end to end.** A Mac and a phone have synced over
-  the LAN, the DHT and a relay, and two Macs on one LAN and across the
-  internet.
+  standard, well-regarded primitives (`libsodium-wrappers-sumo`: X-Wing
+  ML-KEM-768 + X25519, Ed25519, XChaCha20-Poly1305, ChaCha20-Poly1305,
+  BLAKE2b-256, Argon2id; `Noise_XX`) rather than invented ones, and that is a
+  much weaker statement than "audited". Nobody outside this project has reviewed
+  how they are composed. The trust core (`packages/hypha-sync/src/{crypto-verify,sign,keys,trust}.ts`)
+  is intentionally kept under 2,000 lines for auditability and has undergone
+  internal security and post-quantum hardening reviews, including an earlier
+  internal audit on 2026-08-25 (`docs/history/SECURITY-AUDIT-2026-08-25.md`);
+  do not read "standard primitives" as "independently audited".
+- **Where sync has been run end to end.** Macs and iPhones have synced over the
+  LAN, the DHT, and a relay, and two Macs on one LAN and across the internet.
 
 ## Passphrases and recovery
 
-There is **no recovery**. No reset link, no support account, no escrow. If you
-forget the passphrase, the notes are unrecoverable by anyone including the
-author. This is the intended behaviour and the direct cost of having no server.
+Every Hypha 1.0 vault has a **24-word paper recovery key** generated when the
+vault is created (and replaceable by an admin under Settings → Security). The 24
+words derive a per-vault recovery principal (Ed25519 + X-Wing) that lets you
+recover access on a new or existing device, mark lost or stolen devices for
+removal, or trigger remote erase of a removed device's copy.
 
-Keep the passphrase somewhere you will still have it in a year, and keep your
-own backups of anything you cannot lose.
+There is **no server-side recovery** — no reset link, no support account, and no
+escrow. If you lose all of your devices and also lose the 24-word recovery key,
+your notes are unrecoverable by anyone including the author. This is the
+intended behaviour and the direct cost of having no server.
+
+Keep the 24-word recovery key written down somewhere you will still have it in a
+year, and keep your own backups of anything you cannot lose.
 
 ## Scope
 
-In scope: anything that reads note contents without the passphrase, anything
-that lets a device sync into a vault it was not paired with, anything that
-writes plaintext where the design says ciphertext, and anything that lets a web
-page or another app reach the native bridges.
+In scope: anything that reads note contents without authorization, anything that
+lets a device sync into a vault it was not paired with or bypass membership/role
+enforcement, anything that writes plaintext where the design says ciphertext,
+any bypass of the X-Wing key-wrap or SAS verification guarantees, and anything
+that lets a web page or another app reach the native bridges.
 
-Out of scope: an attacker who already has your unlocked device; the known
-plaintext listed above, which is documented rather than fixed; and anything that
-requires physical access to a machine that is already compromised.
+Out of scope: an attacker who already has your unlocked device or 24-word
+recovery key; the documented plaintext/metadata and classical signature/transport
+boundaries listed above; and anything that requires physical access to a machine
+that is already compromised.
