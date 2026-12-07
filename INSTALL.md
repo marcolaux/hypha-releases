@@ -1,12 +1,12 @@
 # Installing Hypha
 
-Hypha is a beta. It is a real notes app holding real notes. Read
+Hypha is a real notes app holding real notes. Read
 [Known limitations](KNOWN-LIMITATIONS.md) before you put anything in it that you
 would be upset to lose, and **keep your own backups**.
 
-> **This is a beta**, and the procedure below was written and checked long
-> before it was ever walked by a stranger — so if a step does not match what you
-> see, that is worth reporting rather than working around.
+> The procedure below was written and checked long before it was ever walked
+> by a stranger — so if a step does not match what you see, that is worth
+> reporting rather than working around.
 
 Downloads: <https://github.com/marcolaux/hypha-releases/releases>
 
@@ -109,15 +109,13 @@ Write on your phone with the laptop shut and the laptop gets it the next time
 you open it — not before. A relay is a third peer that is always awake, which
 removes that wait.
 
-It holds **ciphertext only**. It joins your vault as a member with no ability to
-read anything in it, and a stolen relay disk yields sealed blobs, not notes. It
-is a convenience, not a backup, and nothing about syncing changes if you never
-run one.
+It holds **ciphertext only**. It is not a member of your vault and holds no
+key that opens anything in it, and a stolen relay disk yields sealed blobs, not
+notes. It is a convenience, not a backup, and nothing about syncing changes if
+you never run one.
 
-It wants a machine that is always on — a home server, a NAS, a small VPS.
-**Linux is the right home**: on macOS and Windows, Docker cannot pass multicast
-through, so the relay will not find devices on your own network and falls back
-to the internet path only.
+It wants a machine that is always on and that your devices can reach by
+address — a home server, a NAS, a small VPS.
 
 From the [releases page](https://github.com/marcolaux/hypha-releases/releases),
 download `hypha-peer-compose.yml` and `hypha-peer.env.example` into an empty
@@ -126,47 +124,49 @@ directory:
 ```sh
 mv hypha-peer-compose.yml docker-compose.yml
 mv hypha-peer.env.example .env
-# open .env and set HYPHA_PEER_SECRETS_PASSPHRASE — `openssl rand -base64 32`
 
 docker compose run --rm peer init
-docker compose run --rm peer join "hypha://invite/…"
+docker compose run --rm peer entitle <scope> --discovery-key <key>
 docker compose up -d
 ```
 
-The invite comes from the desktop app: **Settings → Sync → Add a device…**,
-for a relay. **The inviting device has to be online while you run
-`join`** — the two complete a live handshake, because there is no server to
-redeem a token against. Until it does, `join` says "waiting for the vault's
-owner …", and every 15 seconds that it is still waiting. Add `--timeout 10m` to
-make it give up instead of waiting for as long as it takes.
+`init` creates the relay's key and prints its `relayRef`, the key your devices
+check the relay against. A 1.0 relay has no passphrase and joins nothing, and
+no device has to be online while you run these.
+
+The `entitle` line comes from the app. On a device that is an admin of the
+vault, open **Settings → Sync → Add a relay**: under *On your relay* it shows
+the command with the vault's scope and discovery key filled in. Run it on the
+relay — with Docker, what follows `hypha-peer` goes after
+`docker compose run --rm peer`. Then, on the same page under *By address*,
+enter the relay's address and the `relayRef` that `init` printed. The relay
+list travels inside the vault, so the vault's other devices learn the address
+when they next sync.
+
+The relay listens on port 8443 unless `--listen` (or `HYPHA_PEER_LISTEN`) says
+otherwise. **Phones need `wss://`**: put a web server that terminates TLS with a
+real certificate in front of it and enter `wss://relay.example.com`, no path. A
+plain `ws://` address works from a Mac or PC only.
 
 Afterwards, `docker compose logs -f` shows what it is doing and
-`docker compose run --rm peer status` prints a snapshot without disturbing it.
+`docker compose exec peer node /app/dist/cli.cjs status` prints a snapshot
+without disturbing it.
 
-Two things worth knowing before you rely on it. Its data volume holds the
-relay's identity, so **back it up** — losing it means re-inviting the relay
-(your notes are unaffected; they live on your own devices). And it accumulates
-ciphertext forever unless you set `HYPHA_PEER_AUTO_PRUNE_AGE`; the example file
-explains the trade-off.
-
-**Reaching the relay by address (optional).** By default your devices find the
-relay over the internet's peer network or on your own Wi-Fi, which can take a
-while. Start the relay with `--listen 127.0.0.1:8443` (or set
-`HYPHA_PEER_LISTEN`) behind a web server that terminates TLS with a real
-certificate, then enter its address — `wss://relay.example.com`, no path — and
-add it under **Settings → Sync → Add a relay → By address** on a device that holds the
-vault's owner key. Every device of the vault then also dials that address.
-**Phones need `wss://`**: a plain `ws://` address works from a Mac or PC only.
-`apps/peer/deploy/README.md` has the proxy example and the limits.
+Two things worth knowing before you rely on it. Its data volume holds
+`relay.key`, the relay's identity and the only key to the files it stores, so
+**back it up** — losing it means setting the relay up again under a new key
+(your notes are unaffected; they live on your own devices). And
+`docker compose run --rm peer usage` shows how much it stores; `prune`, run
+with the relay stopped, drops what the vault no longer needs.
 
 **hypha's own relay, by invite code (beta).** If you were given an invite code,
-you do not need a relay of your own: on a device that holds the vault's owner
-key, open **Settings → Sync → Add a relay**, enter the code under *hypha's relay*, and the vault is enrolled on
+you do not need a relay of your own: on a device that is an admin of the
+vault, open **Settings → Sync → Add a relay**, enter the code under *hypha's relay*, and the vault is enrolled on
 hypha's relay with a small quota of vaults and storage per code. The relay sees
 ciphertext only, like any relay; the service behind the codes can see your
-key's public half, which vault route tags it maps to, connection and byte
-volumes, and your IP address — never vault keys, note content, or an email
-address (there is none). **Stop using** in the same place un-enrols the vault.
+key's public half, the ids and discovery keys of the vaults enrolled with it,
+how many bytes they store, and your IP address — never vault keys, note
+content, or an email address (there is none). **Stop using** in the same place un-enrols the vault.
 
 ---
 
@@ -175,14 +175,15 @@ address (there is none). **Stop using** in the same place un-enrols the vault.
 Hypha has **no account and no server**. There is nothing to sign up for and no
 password to recover.
 
-- **First device:** you choose a passphrase, and it encrypts the vault. If you
-  forget it, the notes are gone. Nobody can reset it. Write it down somewhere
+- **First device:** Hypha creates the vault and shows you its 24-word recovery
+  key, once. There is no passphrase. If you lose every device and the recovery
+  key, the notes are gone. Nobody can reset it. Write it down somewhere
   safe — a password manager, or paper.
 - **Second device:** on the first device, open **Settings → Sync → Add a
-  device…**. On an iPhone, open the code with the Camera app; on a Mac, paste
-  the invite link. The new device then asks for the vault's passphrase. The two
-  devices sync directly to each other, over Wi-Fi when they are on the same
-  network and over the internet when they are not.
+  device…**. On the new device, scan the QR code it shows or paste its link,
+  then enter the 6-digit code and confirm. The two devices sync directly to
+  each other, over Wi-Fi when they are on the same network and over the
+  internet when they are not.
 
 Sync needs both devices to be running. There is no server holding a copy while
 one of them is asleep.
@@ -201,7 +202,6 @@ Useful things to include:
 - your OS version;
 - whether it involved two devices, and if so what each was doing.
 
-**Do not send your notes or a backup file** to report a bug. A backup carries
-your vault credential, and on a machine with no keychain slot for the backup key
-it also leaves names and filenames in the clear — see
-[Known limitations](KNOWN-LIMITATIONS.md).
+**Do not send your notes or a backup file** to report a bug. A backup is an
+export of your vault: its contents are sealed, and it should still be treated
+as sensitive — see [SECURITY.md](SECURITY.md).
