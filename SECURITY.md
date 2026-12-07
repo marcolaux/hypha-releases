@@ -18,8 +18,9 @@ Useful in a report:
 - steps to reproduce, or the reasoning if it is a design flaw rather than a bug;
 - the version, and which platform.
 
-**Do not attach a backup file or a vault to a report.** A backup is not an
-encrypted file — see below.
+**Do not attach a backup file or a vault to a report.** Even though vault content
+inside a backup is encrypted, the file still contains cleartext structural
+metadata — see below.
 
 ## What Hypha claims, and what it does not
 
@@ -27,12 +28,14 @@ Claiming precisely matters more here than claiming strongly.
 
 **What is protected**
 
-- **Vault content is encrypted at rest and in transit.** Vault data lives in a
-  keyed SQLCipher database (`better-sqlite3-multiple-ciphers` on desktop,
-  `sqlite3mc` on iOS) with content chunks sealed using XChaCha20-Poly1305 AEAD
-  with context-bound associated data (scope, epoch, author, and item id).
-  Attachments are encrypted at rest and content-addressed by ciphertext hash;
-  files over 4 MiB are split into 1 MiB encrypted chunks.
+- **Vault content is encrypted at rest and in transit.** Vault data lives in
+  SQLCipher-encrypted databases (`truth.sqlite`, `projection.sqlite`, and
+  `local.sqlite` via `better-sqlite3-multiple-ciphers` on desktop and
+  `sqlite3mc` on iOS) with all synced content chunks sealed using
+  XChaCha20-Poly1305 AEAD bound to scope, epoch, author, and item id.
+  Attachments live inside `truth.sqlite` as sealed manifests and ≤ 1 MiB
+  encrypted chunks addressed by ciphertext digest (files over 4 MiB are split
+  into 1 MiB chunks).
 - **Hybrid post-quantum key confidentiality (X-Wing: ML-KEM-768 + X25519).**
   Every vault read key wrap, pairing discovery secret, and hosted subscription
   key uses the X-Wing hybrid KEM (`draft-connolly-cfrg-xwing-kem` via
@@ -48,9 +51,9 @@ Claiming precisely matters more here than claiming strongly.
   key so revoked devices cannot decrypt future epochs.
 - **End-to-end encrypted sync and strictly blind relays.** Devices sync directly
   over a `Noise_XX` handshake, or through an optional self-hosted or hosted
-  relay. The relay never holds vault read keys and encrypts its own stored
-  metadata per scope with a local `0600` key; wake pushes carry no note
-  content.
+  relay. The relay never holds vault read keys, encrypts each scope's stored
+  database with a per-scope SQLCipher key derived from its local `0600`
+  `relay.key`, and sends constant, content-free wake alerts for push.
 - **Process/host isolation for vault keys on both desktop and iOS.** On desktop,
   each unlocked vault's engine, database, and keys live in a dedicated Vault
   Host utility process rather than the renderer window. On iOS, vault keys,
@@ -64,9 +67,10 @@ Claiming precisely matters more here than claiming strongly.
   Runtime's engine telemetry shipped on in 0.99.25–0.99.30 (off since 0.99.31;
   on Windows it reported through Windows event tracing until 0.99.46; ONNX
   Runtime was removed permanently in 0.99.47), and the optional hosted beta
-  relay/enrolment service sees your public sync key, route tags, byte volumes,
-  and IP address. Everything else that leaves a device is a feature you turned
-  on or an action you took; the known-limitations page lists them.
+  relay/enrolment service sees your public enrolment and device keys, vault
+  scope IDs and discovery keys, byte volumes, and IP address. Everything else
+  that leaves a device is a feature you turned on or an action you took; the
+  known-limitations page lists them.
 
 **What is not protected, and you should assume is readable**
 
@@ -79,19 +83,30 @@ Claiming precisely matters more here than claiming strongly.
   recorded `Noise_XX` transport framing (packet sizes, timing, and peer routing
   metadata), though the inner X-Wing key wraps and 256-bit XChaCha20-Poly1305
   content encryption keep vault payloads confidential.
-- **Local metadata and search indices while unlocked.** Vault names sit in the
-  clear in the local registry (so the OS share sheet and widgets can list them).
-  Inside the keyed vault database, the full-text search index and embedding
-  index cover plaintext while the vault is unlocked; both are cleared when the
-  vault locks and again on startup of a locked vault (after a crash or
-  force-quit, a stale copy remains in the keyed database until the next launch).
-- **A backup file** carries the encrypted vault export and should be treated as
-  sensitive even though its contents are sealed. `docs/BACKUP-CONFIDENTIALITY.md`
-  gives the full accounting.
+- **Local metadata and search indices.** Vault names and local app preferences
+  sit in the clear in the local registry (`0600` on desktop) so the vault
+  switcher, iOS Share sheet, and widgets can list vaults before unlock. The
+  decrypted projection, full-text search index, and embedding index live in
+  `projection.sqlite`, encrypted with SQLCipher under a key stored inside
+  `vault.keystore` (behind Touch ID / Face ID when biometric unlock is armed).
+  Locking the vault closes `projection.sqlite` and `local.sqlite` and drops
+  `vault.keystore` from memory rather than wiping the tables.
+- **A backup file** encrypts all vault content and application metadata inside
+  XChaCha20-Poly1305 sealed chunks (with no passphrase oracle), but exposes
+  cleartext structural metadata: scope ID, signed membership graph, op headers,
+  ciphertext sizes, and item IDs (including `daily:<dayNumber>` and
+  `attachment:<plaintextHash>`, which lets someone holding a candidate file test
+  whether that file is in the vault). Treat backup files as sensitive;
+  `docs/BACKUP-CONFIDENTIALITY.md` gives the full accounting.
 - **Traffic and relay metadata.** A relay or network observer can see connection
-  timing, byte volumes, IP addresses, and (on a relay) opaque scope/route tags
-  and device public keys. On a LAN, discovery announces a vault discovery tag,
-  device public key, and port.
+  timing, byte volumes, and IP addresses. A relay additionally sees entitled
+  scope IDs (and discovery keys if LAN or DHT discovery is enabled), member
+  device public keys, and signed op headers (author public key, op kind, item
+  IDs including attachment plaintext hashes, and `notifyClass`). On a LAN,
+  discovery broadcasts a 52-byte UDP beacon every 3 seconds carrying a listening
+  port, a fresh random nonce, and a minute-rotating keyed-BLAKE2b tag
+  verifiable only with the vault's discovery key (no static vault tag and no
+  device public key).
 - **Anyone with your unlocked device, or your 24-word recovery key.** Whoever
   holds your 24-word recovery key can recover admin access to the vault,
   including removing lost or stolen devices and rotating keys.
@@ -110,17 +125,17 @@ Claiming precisely matters more here than claiming strongly.
 - **The cryptography has not been independently audited.** It is built from
   standard, well-regarded primitives (`libsodium-wrappers-sumo`: X-Wing
   ML-KEM-768 + X25519, Ed25519, XChaCha20-Poly1305, ChaCha20-Poly1305,
-  BLAKE2b-256, Argon2id; `Noise_XX`) rather than invented ones, and that is a
-  much weaker statement than "audited". Nobody outside this project has reviewed
-  how they are composed. The trust core (`packages/hypha-sync/src/{crypto-verify,sign,keys,trust}.ts`)
-  is intentionally kept under 2,000 lines for auditability and has undergone
-  internal security and post-quantum hardening reviews, including an earlier
-  internal audit on 2026-08-25 (`docs/history/SECURITY-AUDIT-2026-08-25.md`);
-  do not read "standard primitives" as "independently audited".
+  BLAKE2b-256; `Noise_XX`) rather than invented ones, and that is a much weaker
+  statement than "audited". Nobody outside this project has reviewed how they
+  are composed. The trust core
+  (`packages/hypha-sync/src/{crypto-verify,sign,keys,trust}.ts`) is intentionally
+  kept under 2,000 lines for auditability and has undergone internal security
+  and post-quantum hardening reviews only; do not read "standard primitives" as
+  "independently audited".
 - **Where sync has been run end to end.** Macs and iPhones have synced over the
   LAN, the DHT, and a relay, and two Macs on one LAN and across the internet.
 
-## Passphrases and recovery
+## Recovery key
 
 Every Hypha 1.0 vault has a **24-word paper recovery key** generated when the
 vault is created (and replaceable by an admin under Settings → Security). The 24
