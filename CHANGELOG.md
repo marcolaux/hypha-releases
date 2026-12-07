@@ -4,6 +4,17 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+### Added
+
+- Optional desktop Local MCP server (*Settings → Local MCP*) with per-vault access toggles, named API keys, and granular permissions.
+- Connected AI agents show live cursors, tab avatars, "Here now" presence, chat messages, and comments with host attribution.
+
+### Fixed
+
+- iOS no longer crashes when locking the device while a vault database is syncing in the background.
+
 ## [1.0.4] - 2026-12-07
 
 ### Added
