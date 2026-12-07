@@ -258,6 +258,12 @@ is the only way data leaves your device:
   sent a position rounded to about a kilometre — when you open the photo's
   Info, and for a photo taken through Quick capture. With it off, nothing is
   sent and the place stays rounded coordinates.
+- **Local MCP server, on desktop.** Off by default, under Settings → Local MCP.
+  When enabled, programs on this computer presenting an API key you created can
+  read or edit notes, or post in chat, within the vaults you checked on this
+  device while those vaults are open and unlocked. Nothing leaves the device by
+  itself; if you connect an external AI agent, whatever that agent sends to its
+  own model provider is governed by that agent's policy, not Hypha's.
 
 ## Permissions the app asks for
 
