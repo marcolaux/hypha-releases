@@ -4,7 +4,7 @@ hi, I'm hypha — local-first, end-to-end encrypted notes with peer-to-peer sync
 
 hypha is a notes application — desktop (Electron: macOS, Windows, Linux) and
 iPhone / iPad (a Swift `WKWebView` shell) — where your data lives on your
-devices, encrypted at rest with a key derived from your passphrase, and syncs
+devices, encrypted at rest with keys that stay on those devices, and syncs
 directly between your devices over an encrypted peer-to-peer connection. No
 central server required.
 
@@ -12,21 +12,25 @@ central server required.
 
 - **Local-first.** Your database lives on your device; reads and writes never
   block on the network.
-- **End-to-end encryption at rest.** Every note's title, content, and
-  attachments are encrypted with a per-note XChaCha20-Poly1305 key wrapped
-  under an Argon2id-derived master key from your passphrase. On the desktop
-  the keys that open a vault are held only by that vault's own background
-  process, never by a window.
+- **End-to-end encryption at rest.** A vault lives in a keyed SQLCipher
+  database, and the content of its notes and attachments is sealed in chunks
+  with XChaCha20-Poly1305 under the vault's read key, which is wrapped for each
+  member device with a hybrid post-quantum KEM (X-Wing: ML-KEM-768 + X25519).
+  A vault has no passphrase: a 24-word recovery key, made when the vault is
+  created, is the way back in. On the desktop the keys that open a vault are
+  held only by that vault's own background process, never by a window.
 - **Peer-to-peer sync.** Devices sync notes, tags, notebooks, note content,
   attachments, chat and comments directly over a Noise-secured connection
   (Hyperswarm DHT hole-punching + LAN discovery). No account, no server. Every
   device editing a note shows its caret to the others, in its own colour.
-- **Conflict-free.** Note content is a Yjs CRDT; metadata and relations use a
-  hybrid HLC / LWW-register / OR-set-tombstone layer — so concurrent edits on
-  multiple devices converge without conflicts.
+- **Conflict-free.** A note — its text and its metadata — is one Yjs CRDT
+  document; tags, notebooks, links and the other vault records are signed
+  operations merged last-writer-wins, and a restore wins over a concurrent
+  permanent delete — so concurrent edits on multiple devices converge without
+  conflicts.
 - **Links are relations.** A note→note link (typed with `@` or `[[`), an inline
   `#tag` chip, a notebook, a bookmark, an attachment and a reminder are all
-  edges in one CRDT relation table — so backlinks come free, and links
+  edges in one relation table — so backlinks come free, and links
   converge across devices by the same rules as everything else. Link to a note
   that does not exist yet and hypha writes it for you, inheriting the tags and
   notebooks of the note you linked from.
@@ -46,9 +50,9 @@ central server required.
   the note map lays out notes and the edges between them, per vault, with the
   view options it remembers for each.
 - **Search that reads the note, not the title.** Full-text search over note
-  bodies (SQLite FTS5). Search by *meaning* is off since 0.99.47: its engine
-  and model left the app, and it returns with a new engine. Nothing is sent
-  anywhere to make search work.
+  bodies (SQLite FTS5), and search by *meaning* through an embedding model
+  that ships inside the app and runs on the device (back since 1.0.0, on a new
+  engine). Nothing is sent anywhere to make search work.
 - **Writing.** A TipTap editor over the note's Yjs document: headings, lists
   you can fold, tasks that can be done or cancelled, tables with row and column
   handles that also calculate, code blocks, callouts, embeds, equations,
@@ -70,12 +74,12 @@ central server required.
   backup and restore. A restore merges, so it never clobbers newer local notes.
 - **Optional always-on relay.** `hypha-peer` is a headless, ciphertext-only
   store-and-forward daemon, so two devices that are rarely online together can
-  still sync. It never holds a vault master key.
+  still sync. It never holds a vault's read keys.
 - **Publish without a backend.** A note can be published as a static page
   straight from the app to an S3 bucket you own (hand-rolled SigV4, no AWS SDK),
   optionally passphrase-encrypted so the bucket holds only ciphertext.
 - **More than one vault.** Separate encrypted vaults, each with its own
-  passphrase, peers, icon and settings; one window is bound to one vault.
+  keys, peers, icon and settings; one window is bound to one vault.
 
 ## The name
 
@@ -100,8 +104,8 @@ and one that can only carry ciphertext.
 each other. There is no separate "links" feature: a note→note link, a tag on a
 note, a notebook holding a note, a bookmark, an attachment and a reminder are
 all one kind of thing — a row in a single general-purpose edge table
-(`meta_edges`), untyped at the schema level and merged by the same CRDT rules as
-everything else. Notebooks are the one place a hierarchy is imposed on top;
+(`p_edge`), untyped at the schema level and merged by the same rules as every
+other vault record. Notebooks are the one place a hierarchy is imposed on top;
 underneath, it is all the same undirected-in-practice tissue.
 
 Two consequences worth naming:
@@ -121,10 +125,10 @@ Hence `hypha://`, `@hypha/*`.
 
 ## Download
 
-**`0.13.0` was the first public build** — the beta; the newest is whatever the
-Releases page marks *Latest*. Everything before `0.13.0` was a tag, not a
-release: built on one machine, never signed for distribution, never uploaded
-anywhere. `1.0.0` stays reserved for the release these are the rehearsal for.
+**`0.13.0` was the first public build** and `1.0.0` followed on 2026-12-06;
+the newest is whatever the Releases page marks *Latest*. Everything before
+`0.13.0` was a tag, not a release: built on one machine, never signed for
+distribution, never uploaded anywhere.
 
 **[Releases](https://github.com/marcolaux/hypha-releases/releases)** carries
 macOS (Apple silicon) as a notarized `.dmg` (a release that only updates carries a `.zip` and points new installs at the last `.dmg`) that updates itself through Sparkle,
@@ -142,33 +146,30 @@ Problems and security reports: **[SECURITY.md](SECURITY.md)**.
 
 ## Status
 
-**Beta.** The apps are real and are used daily by their author on a Mac and an
-iPhone; the beta exists so that other people can install them too.
+The apps are real and are used daily by their author on a Mac and an iPhone.
 
 The desktop and iOS apps are functional, the data engine and encryption are
-real, and peer-to-peer sync (META frontier delta + live push, per-note Yjs
-updates, attachment exchange, embedding pages) is wired end to end over LAN and
-DHT, with tiered tombstone/projection GC. The iOS shell runs on real hardware
-and converges with a desktop peer in both directions, over both LAN and the
-DHT, directly and through a relay.
+real, and peer-to-peer sync is wired end to end over LAN and DHT. The iOS
+shell runs on real hardware and converges with a desktop peer in both
+directions, over both LAN and the DHT, directly and through a relay.
 
 Three caveats that matter more than the feature list:
 
 - the cryptography has **not** been independently audited;
-- a backup file contains the **vault credential** — a backup must restore on
-  any device with the passphrase, so the passphrase's strength is the
-  backup's; and a host with no keychain slot for the backup key still writes
-  the older format, which leaves tag and notebook names, reminder text and
-  attachment filenames in the clear;
+- a backup file carries the encrypted vault export: its contents are sealed,
+  and it should still be treated as sensitive. There is no server-side
+  recovery — lose every device and the 24-word recovery key, and the notes
+  are gone;
 - sync has been run end to end by the author Mac-to-phone (over LAN, DHT and a
   relay) and Mac-to-Mac (on a LAN and across the internet).
 
 **Onboarding & sync model.** hypha is local-first and peer-to-peer — there is
 **no central server with login credentials**. First start is a guided deck that
-creates a vault with a generated passphrase (the only credential); further
-devices and daemons are added by pairing them as peers (`hypha://invite`
-tokens), not by signing in. A "server" is just another node — the `apps/peer`
-relay daemon. Every vault is the same kind of thing: local-first, encrypted at
+creates a vault and shows its 24-word recovery key once (there is no
+passphrase); further devices are added by pairing — one QR code or link, and
+a 6-digit code to confirm — not by signing in. A "server" is just a relay —
+the `apps/peer` daemon, which is not a member of the vault and holds only
+ciphertext. Every vault is the same kind of thing: local-first, encrypted at
 rest, and syncable to peers. There is no separate "local" mode and no "synced"
 mode to choose between.
 
@@ -177,28 +178,38 @@ mode to choose between.
 - **Content** = a Yjs document per note (high-churn, multi-writer), live-bound
   to TipTap via y-prosemirror. FTS5 search and vector rows are Yjs-derived
   projections.
-- **Metadata + relations** = CRDT-SQLite (low-churn, queryable, transactional).
-- **Encryption** = per-doc XChaCha20-Poly1305 AEAD; Argon2id master key from a
-  single passphrase; title encrypted too; Ed25519 device identity. The file
-  layer underneath is PRAGMA-key encrypted.
-- **Transport** = Hyperswarm (Noise XX, DHT hole-punching) for global reach plus
-  a UDP-beacon LAN discovery (`UdpBeaconDiscovery`, the wired default — mDNS via
-  `BonjourDiscovery` is still available but opt-in, since it can't browse
-  cross-OS on macOS).
+- **Metadata + relations** = a note's metadata lives in its Yjs document beside
+  the body; tags, notebooks, links and the other vault records are signed item
+  operations in deterministic CBOR (`@hypha/hypha-sync`), merged
+  last-writer-wins. On disk a vault is an encrypted `truth.sqlite`, written
+  first, and a disposable `projection.sqlite` rebuilt from it — the queryable,
+  transactional side.
+- **Encryption** = content chunks sealed with XChaCha20-Poly1305 under the
+  vault's read key, with the scope, key epoch, author and item id bound in as
+  associated data; read keys wrapped per device with X-Wing (ML-KEM-768 +
+  X25519); an Ed25519-signed, hash-linked membership log; a 24-word recovery
+  key and no passphrase. The SQLite files underneath are keyed (SQLCipher).
+- **Transport** = one authenticated `Noise_XX` session on every path:
+  Hyperswarm (DHT hole-punching, a rotating topic per vault) for global reach,
+  LAN discovery by UDP beacons keyed to the vault followed by a direct TCP
+  connection, and `wss:` to a relay.
 - **Processes.** On the desktop each open vault runs in its own **Vault Host**
   — an Electron `utilityProcess` holding the engine, the Yjs authority, the
   keys and that vault's sync session; every window of the vault is an
   `@hypha/engine-rpc` client over a MessagePort, and the main process
   supervises hosts and brokers ports but runs no SQL and no sync itself. On iOS the
-  WebView is the host: the LAN transport's Noise handshake runs in the WebView
-  over a native TCP/UDP byte relay, and the DHT runs in a BareKit worklet the
-  WebView drives through a byte pipe.
-- **Search by meaning** is off since 0.99.47 (no engine ships). Until then it
-  was `granite-embedding-97m-multilingual-r2` (ModernBERT, 384 dimensions) on
-  ONNX Runtime; the stored vectors stay — `sqlite-vec` rows on the desktop, a
-  portable table on the phone, synced as pages like everything else — for the
-  new engine. `docs/SEARCH-EVAL.md` is the measurement behind every tuning
-  decision.
+  host is native too (`apps/mobile/ios/HyphaHost/`): the same engine and sync
+  session run in a JavaScriptCore context on a thread of their own, outside
+  the WebView, over native sockets (`HyphaHostNet.swift`), with the DHT in
+  BareKit worklets the host drives through a byte pipe (`HyphaHostDht.swift`);
+  the WebView is an `@hypha/engine-rpc` client.
+- **Search by meaning** runs on the device:
+  `granite-embedding-97m-multilingual-r2` (ModernBERT, 384 dimensions) as a
+  GGUF file, run by `llama.cpp` (`native/embed`) in a process of its own on
+  the desktop and outside the WebView on iOS. Each device indexes its own
+  notes — `sqlite-vec` rows on the desktop, a portable table on the phone.
+  `docs/SEARCH-EVAL.md` holds the measurements of the earlier ONNX engine that
+  the ranking was tuned on.
 
 ## What is in this repository
 
