@@ -98,6 +98,8 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Who's here presence tracks active editor tabs only.** Restored-but-unclicked tabs and PDF/attachment/search tabs do not broadcast presence. In "Only where I'm typing" or "Invisible" modes, another person's cursor can take up to ~15 seconds to appear; a peer disconnected abruptly through a relay can linger for up to 35 seconds.
 
+**Local MCP is desktop-only and opt-in per vault.** Checked vaults must be open and unlocked (locked vaults return `423` without prompting Touch ID). On shared vaults, peers running older Hypha builds display a connected agent as a plain presence face and its chat messages under the host device's name until updated.
+
 **Word-forms search uses simple suffix stemming, not a grammar dictionary.** Irregular forms (e.g. "ging" → "gehen") are not matched, and queries with boolean operators (`AND`/`OR`/`NOT`/`NEAR`) or more than 12 words use exact matching.
 
 **Web clipping cannot bypass sites that block automated requests or whole networks.** On iOS, Safari shares pass the URL and Hypha fetches the page itself, so bot-gated sites fall back to a plain link. On macOS, a render window handles script challenges, but cannot solve interactive CAPTCHAs or network blocks.
