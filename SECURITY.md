@@ -62,6 +62,20 @@ Claiming precisely matters more here than claiming strongly.
 - **On-device search by meaning with no network access.** Semantic search runs
   locally through `llama.cpp` and a bundled Granite GGUF model compiled without
   networking support.
+- **Optional Local MCP server (desktop only, off by default).** When turned on
+  under Settings → Local MCP, the desktop app listens on `127.0.0.1` only
+  (refusing any `Origin` header, requiring a matching loopback `Host` header,
+  and authenticating callers with `sha256`-hashed per-key bearer tokens stored
+  at `0600` in `local-mcp.json`). Access is gated by device-global vault
+  checkboxes (all off by default; unchecked vaults are invisible), per-key
+  permission flags (`read`, `editNotes`, `trash`, `chat`), and vault membership
+  roles; locked vaults return `423` without unlocking or prompting Touch ID,
+  and permanent purge, raw SQL, membership, backup, and S3 publish are never
+  exposed. On a shared multi-user machine, another OS user could theoretically
+  bind the configured loopback port before Hypha starts; use a private user
+  account or keep Local MCP off on shared machines. Treat note bodies and chat
+  messages as untrusted text (indirect prompt injection) and grant write/chat
+  keys only to agents you trust to act on them.
 - **There is no account, and no telemetry, analytics or crash reporting of
   hypha's own.** Two historical/optional exceptions are on record: ONNX
   Runtime's engine telemetry shipped on in 0.99.25–0.99.30 (off since 0.99.31;
@@ -156,7 +170,9 @@ year, and keep your own backups of anything you cannot lose.
 In scope: anything that reads note contents without authorization, anything that
 lets a device sync into a vault it was not paired with or bypass membership/role
 enforcement, anything that writes plaintext where the design says ciphertext,
-any bypass of the X-Wing key-wrap or SAS verification guarantees, and anything
+any bypass of the X-Wing key-wrap or SAS verification guarantees, anything that
+reaches the Local MCP server without a valid key, from a web page (`Origin`
+header), or beyond checked vaults and documented operations, and anything
 that lets a web page or another app reach the native bridges.
 
 Out of scope: an attacker who already has your unlocked device or 24-word
