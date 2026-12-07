@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **hypha**
-Last updated: 19 November 2026
+Last updated: 7 December 2026
 
 <!--
   THIS FILE IS THE SOURCE. It is published at
@@ -72,25 +72,39 @@ Two things have to be disclosed against that list:
   the engine.
 - **The beta relay service, if you enrol with an invite code.** This is the
   one thing run by the developer that your device talks to, and only if you
-  enter a code under Settings → Sync. It can see your sync key's public half,
-  which vault route tags and context ids it maps to, connection and byte
-  volumes, and your IP address (its web server's own logs included). It never
-  sees vault keys, note content, or an email address — there is none to give.
-  "Stop using" in the same place ends it.
+  enter a code under Settings → Sync. Its enrolment service sees your enrolment
+  key's public half, the vault scope IDs and discovery keys you enrol (neither
+  opens any content), stored byte volumes, and your IP address (its web
+  server's own logs included). The relay itself sees those scope IDs and
+  discovery keys, your devices' public keys, connection timings and byte
+  volumes, your IP address, and op headers (such as item IDs and whether a
+  change is flagged as a chat message, comment, or mention for wake pushes). It
+  never sees vault read keys, note content, or an email address — there is none
+  to give. "Stop using" in the same place ends it.
 
 ## Where your data lives
 
 On your devices, and nowhere else.
 
-Notes are stored in an encrypted database on the device. Note titles and bodies
-are encrypted with a key derived from a passphrase that only you know, using
-Argon2id and XChaCha20-Poly1305. The developer cannot read them, and cannot
-recover them if you forget the passphrase.
+Notes and everything synced alongside them — titles, bodies, properties, tags,
+notebooks, reminders, settings, note types, chat messages, comments, and
+attachments (including their filenames) — are stored in encrypted databases on
+the device and sealed with XChaCha20-Poly1305 under keys that exist only on your
+devices. There is no passphrase: a 24-word recovery key, made when the vault is
+created, is the only way back in without one of your devices. The developer
+cannot read your notes, and cannot recover them if you lose every device and
+the recovery key.
 
-Some data alongside your notes — tag and notebook names, reminder titles and
-descriptions, attachment filenames, and settings — is stored unencrypted on your
-own device. It never leaves your devices, but it is not protected by your
-passphrase. This is documented in the app's known-limitations page.
+A small amount of local app metadata needed before any vault is unlocked —
+vault display names and icons (for the vault switcher and the iOS Share sheet),
+app-level preferences (such as language, chosen backup folder paths, and sync
+or biometric switches), and individual words you choose to add with *Learn
+spelling* — is stored unencrypted on your own device. It never leaves your
+devices. Temporary files created when you open an attachment in another app are
+kept in a private temporary folder and cleaned up automatically, and reminder
+text is sent to the operating system's notification store only if you turn on
+*Show reminder details in notifications* (off by default). This is documented in
+the app's known-limitations page.
 
 ## Synchronisation
 
@@ -98,20 +112,23 @@ If you pair two or more of your own devices, Hypha synchronises directly between
 them, peer to peer. There is no intermediary server that holds a copy.
 
 - On the same local network, devices connect to each other directly. To find
-  each other there, each device announces itself about once a second to the
-  other machines on that network, unencrypted: a tag that is the same for all
-  devices of one vault (it does not reveal the vault's name or let anyone join
-  it), the device's public key, and the port it listens on. Anyone on the same
-  network can therefore see that a hypha vault is in use and recognise the
-  same device again later, on this network or another one. Nothing from your
-  notes is in the announcement.
+  each other there, each device broadcasts a 52-byte UDP beacon every few
+  seconds (port 47474) containing the port it listens on, a fresh random nonce,
+  and a keyed hash tag that rotates every minute and can only be recognised by
+  another device holding that vault's discovery key. The beacon carries no vault
+  name, no static vault tag, and no device public key. Someone on the same
+  network can see that a device at your local network address is sending Hypha
+  discovery beacons and which port it listens on, but cannot read your notes,
+  identify your vault, or recognise the same device on another network from the
+  beacon itself.
 - Across the internet, devices find each other through a public distributed hash
-  table (DHT). Joining it starts with a request to three public entry nodes
+  table (DHT) using daily rotating topics derived from the vault's discovery
+  key. Joining it starts with a request to public entry nodes
   (`hyperdht.org`, run by the makers of the DHT library), which see your
-  device's IP address and the public half of its sync key, as does every peer
-  the connection then passes through, as any peer-to-peer connection does. The
-  contents of the connection are end-to-end encrypted using a Noise handshake,
-  and only devices you have explicitly paired can join your vault.
+  device's IP address and connection routing, as does every peer the connection
+  then passes through, as any peer-to-peer connection does. The contents of the
+  connection are end-to-end encrypted using a Noise handshake, and only devices
+  you have explicitly paired can join your vault.
 
 If you never pair a second device, Hypha makes no network connections for
 synchronisation at all.
@@ -140,10 +157,9 @@ Nothing in any of these cases leaves the device. The descriptions, properties an
 summaries are part of your notes: encrypted, and synced to your other devices
 like the rest of the note.
 
-**Note types** (Movie, Recipe, and the ones you make): their names and field
-labels are stored the way tag and notebook names are, inside the vault's
-encrypted database but not sealed a second time. The *values* of a note's
-properties are additionally sealed with that note's own key, like its title.
+**Note types** (Movie, Recipe, and the ones you make): their names, field
+labels, and every note's property values are encrypted inside your vault with
+XChaCha20-Poly1305 under your vault's keys, just like note titles and bodies.
 
 ## Optional features that make network connections
 
@@ -161,24 +177,21 @@ is the only way data leaves your device:
 - **Publishing a note to the web.** If you explicitly publish a note, its
   contents are uploaded to storage that you configure and control. Only notes you
   choose to publish are ever uploaded.
-- **Notifications on iPhone.** If you turn on "Notify me about new messages"
-  for a vault, a notification about a new chat message, comment or mention
-  travels from the device that wrote it, through a relay that vault uses, to
-  Apple's push service and to your phone. The relay and Apple see only that
-  something arrived, when, how large it was, and for which phone — never what
-  was written or for which vault; the text they carry is encrypted to a key
-  that exists only on your phone, which decrypts it on arrival to show who
-  wrote. A relay that cannot deliver holds at most a handful of such
-  notifications for a short while. Off by default. A build that names
-  hypha's push relay sends notifications through it too, so they work without
-  a relay of your own: it sees the same, plus your phone's IP address and the
-  phone's own push identity, and because senders connect to it with a new key
-  each time it cannot tell who notifies whom. No published build names one:
-  hypha's own relay sends notifications only for vaults it was invited to
-  sync, through that vault's connection.
-- **Semantic search.** Off since 0.99.47: its engine and model left the app,
-  and it returns with a new engine. When it ran, the model shipped inside the
-  app and ran entirely on your device; no note text was sent anywhere.
+- **Notifications on iPhone.** If you turn on message notifications for a vault
+  and use a relay configured with Apple push credentials, the relay sends a
+  constant, content-free wake alert ("hypha — New activity") through Apple's
+  Push Notification service (APNs) when a new chat message, comment, or mention
+  arrives in that vault. Neither the relay nor Apple ever receives message text,
+  note titles, sender names, vault names, or message contents. The relay knows
+  your phone's APNs device token, your device's public key, which vault scope it
+  belongs to, when a wake was sent, and that an incoming change was flagged as a
+  chat message, comment, or mention; Apple sees only the app identifier, your
+  phone's APNs token, the delivery time, and the generic alert text. Off by
+  default; there is no separate push gateway — pushes are served only by a relay
+  entitled to sync that vault.
+- **Semantic search.** Its engine and model ship inside the app and run
+  entirely on your device; no note text is sent anywhere. (From 0.99.47 until
+  1.0.0 the app carried no such engine and semantic search was off.)
 - **Web clipping.** If you save a web page, Hypha fetches that page, and may
   fetch images it references, from the sites that host them. When the page
   says what it is about (a film, a recipe, a book, a product, an event), Hypha
@@ -222,13 +235,13 @@ is the only way data leaves your device:
   fetches the file from the address you entered, about once an hour while the
   app is open, and from nowhere else; the host sees your IP address and the
   request, as any site you visit does, and receives nothing from your vault.
-  The events are stored in your vault, encrypted like your notes, and
-  synchronised to your other devices the way notes are. The address itself
-  stays on the computer you entered it on. A calendar server that wants a
-  sign-in, such as Nextcloud, also gets the username and app password you
-  entered; they stay in that computer's keychain, go to that server and nowhere
-  else, and are never in your vault. Remove the calendar and its events leave
-  the vault.
+  The fetched events are stored encrypted on that computer (`projection.sqlite`)
+  and are not synchronised to your other devices; only the calendar's name,
+  colour and kind sync with the vault. The address itself stays on the computer
+  you entered it on. A calendar server that wants a sign-in, such as Nextcloud,
+  also gets the username and app password you entered; they stay in that
+  computer's keychain, go to that server and nowhere else, and are never in your
+  vault. Remove the calendar and its events leave that computer.
 - **Microsoft calendars.** Under Settings → Calendars you can sign in to a
   Microsoft account (Outlook.com or Microsoft 365). The sign-in happens in your
   browser, on Microsoft's own page; hypha asks only to read your calendars.
@@ -236,10 +249,10 @@ is the only way data leaves your device:
   never in your vault. The computer then reads the calendars you chose from
   Microsoft (`graph.microsoft.com`) about once an hour while the app is open,
   and from that computer only. Microsoft sees the request and your IP address
-  and receives nothing from your vault. The events are stored and synchronised
-  like a subscribed calendar's, above. Remove the account's last calendar and
-  the token is deleted; you can also withdraw hypha's access in your Microsoft
-  account at any time.
+  and receives nothing from your vault. The fetched events are stored encrypted
+  on that computer only, like a subscribed calendar's above. Remove the
+  account's last calendar and the token is deleted; you can also withdraw
+  hypha's access in your Microsoft account at any time.
 - **A photo's place, on iPhone and iPad.** With "Note where I captured it" on,
   the place a photo was taken is given a name by Apple's geocoder, which is
   sent a position rounded to about a kilometre — when you open the photo's
