@@ -4,6 +4,25 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-07
+
+### Added
+
+- Folder-tree sidebar now expands types, notebooks, tags and bookmarks using saved views, with lazy chunked loading and filtered counts.
+- Pasting from Microsoft Word, Excel and PowerPoint now preserves rich text, nested lists and tables instead of inserting a preview image.
+
+### Changed
+
+- Note suggestions now appear as inline property hints rather than a separate suggestion card.
+- Faster cold startup for large vaults with many attachments on iOS and desktop.
+- Mobile top navigation bar now shows a plain centered title and no longer displays an editor saving spinner.
+
+### Fixed
+
+- Upgrading a 0.99 vault to 1.0 now migrates calendar subscriptions.
+- Pasted app links containing email-like tokens stay intact across all paste paths.
+- Desktop title bar drag region no longer intercepts clicks on toolbar controls.
+
 ## [1.0.3] - 2026-12-06
 
 ### Fixed
