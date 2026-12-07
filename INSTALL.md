@@ -25,10 +25,6 @@ not an oversight.
 2. Open the `.dmg` and drag Hypha to Applications.
 3. Open Hypha from Applications.
 
-If macOS says Hypha cannot be opened, see
-[If macOS refuses to open it](#if-macos-refuses-to-open-it) at the end of this
-page.
-
 **What to expect on first run:** Hypha will ask for permission to find devices
 on your local network. That is how it syncs to your other devices directly,
 without a server. If you decline, the app still works; sync over Wi-Fi will not.
@@ -209,33 +205,3 @@ Useful things to include:
 your vault credential, and on a machine with no keychain slot for the backup key
 it also leaves names and filenames in the clear — see
 [Known limitations](KNOWN-LIMITATIONS.md).
-
----
-
-## Building it yourself
-
-Every platform above has a build; building from source is the way to run
-unreleased work.
-[`README.md`](README.md) has the steps: Node.js 22 or newer, `npm install`,
-then `npm run dev` for the desktop app or
-`npm run package:mac --workspace apps/desktop` for an installable build.
-
----
-
-## If macOS refuses to open it
-
-**Every macOS build since 0.99.23 is signed and notarized**, so a release
-build opens with a double-click. If macOS shows *"Hypha" cannot be opened
-because Apple cannot check it for malicious software*, the file is not the one
-on the releases page: **verify what you downloaded.** Download `SHA256SUMS.txt`
-from the same release, put it beside the `.dmg`, and run:
-
-```sh
-shasum -a 256 -c SHA256SUMS.txt
-```
-
-You want `OK` on the line for your file. `FAILED` means the download is corrupt
-or has been altered — do not open it. (Lines for files you did not download will
-say `No such file`; that is fine.) A build older than 0.99.23 was not notarized:
-for one of those, **right-click** (or Control-click) Hypha in Applications →
-**Open** → **Open** in the dialog, once.
