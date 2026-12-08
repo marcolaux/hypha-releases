@@ -4,6 +4,17 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-08
+
+### Added
+
+- Right-click (desktop) or long-press (mobile) any typed note or multi-selection to edit its properties directly from a new *Properties* submenu (inline checkboxes, choice/rating/date/list/reference pickers, bulk edit with Undo, and a quick properties dialog for freeform fields).
+- Clicking the version label in the desktop title bar opens *Settings → Updates*.
+
+### Fixed
+
+- Expanded sidebar folder views and their `filtered/total` counts now update live as soon as a note's properties, type, tags, color, or links change, without clicking the collection to refresh.
+
 ## [1.1.2] - 2026-12-08
 
 ### Fixed
