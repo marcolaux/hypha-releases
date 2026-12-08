@@ -4,6 +4,29 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-08
+
+### Added
+
+- Local MCP adds notebook rename, move, and delete tools alongside tag rename and delete tools.
+- Local MCP keys add separate permissions to manage notebooks and manage tags.
+- Appearance settings add four ambient window background styles (*Flat*, *Horizon*, *Duo*, *Mesh*) with an independent animation toggle.
+
+### Changed
+
+- Narrow desktop Settings panes fold the back button and section title into the window title bar with balanced card margins.
+- Settings action rows, switches, segmented controls, and mobile settings padding now have clearer contrast and spacing.
+- Restoring a backup onto a fresh device with the 24-word recovery key no longer prompts for an extra confirmation dialog.
+
+### Fixed
+
+- Creating a new Local MCP API key no longer fails with a cloning error, and key creation errors show their cause.
+- Notes, tags, and active filters in open desktop windows now refresh live after Local MCP edits.
+
+### Removed
+
+- Legacy 0.99 vault upgrade, offline delta merge, and 0.99 backup import paths have been removed.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added
