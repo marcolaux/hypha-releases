@@ -26,8 +26,6 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Weather and optional photo places send a coarse position off the device.** Weather uses Open-Meteo, which receives a place you typed or your device's position rounded to two decimals (about a kilometre) and a date, plus your IP address. The position stays in local settings and is never written into a note. Hypha never raises a location prompt except from *Use my location* in Settings. On macOS, Electron's geolocation can time out without answering; Hypha gives up after 8 seconds and falls back to the place you typed. On iPhone and iPad, with *Note where I captured it* enabled, a photo's rounded position is sent to Apple's geocoder when you open its Info or use Quick Capture so it can display a place name; with it off, nothing is sent.
 
-**Upgrading a 0.99 vault into 1.00 does not migrate older note history.** Notes, tags, notebooks, chat messages, note comments, replies, reactions, settings, and attachments move into 1.00 while the local 0.99 vault files stay untouched on disk.
-
 ---
 
 ## Sync, devices & relays
