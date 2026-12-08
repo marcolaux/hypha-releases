@@ -4,6 +4,14 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-08
+
+### Fixed
+
+- Unmigrated Hypha 0.99 vaults no longer appear in the vault list or open a broken start screen when clicked.
+- Start screen now lets users navigate back to their existing working vaults on the device.
+- Devices with untransferred Hypha 0.99 vaults or 0.99 backups now show a notice pointing to Hypha 1.1.0 first.
+
 ## [1.1.1] - 2026-12-08
 
 ### Added
