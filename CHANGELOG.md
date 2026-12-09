@@ -4,6 +4,26 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-09
+
+### Added
+
+- Vault invites add a person picker and three permission levels: Guest (read-only), Member, and Owner.
+- Settings → Sync adds per-device permission changes, and Guest devices are read-only across notes, comments, chat, and creation controls.
+- Shared-vault chats prompt unnamed or unassigned devices to choose a display name and colour before messaging.
+
+### Changed
+
+- Chat composer uses a unified floating glass bar with a three-item `+` menu and send button on desktop and mobile.
+- Mobile navigation bars left-align titles beside the back button with item-count subtitles on note lists, alongside a more compact bottom dock.
+
+### Fixed
+
+- Settings → People & Devices shows *You · Name not set* instead of saving a device hostname as your name.
+- Returning from Chat to a note, attachment, or search tab on mobile keeps the bottom dock visible.
+- Mobile Search by meaning indexing, related-notes lookup, and index rebuilds now work reliably on iOS and iPadOS.
+- Legacy Hypha 0.99 notices on iPhone and iPad now direct users to migrate with Hypha Desktop.
+
 ## [1.2.0] - 2026-12-09
 
 ### Added
