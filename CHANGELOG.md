@@ -4,6 +4,21 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-09
+
+### Changed
+
+- Tapping the Search button on the mobile dock while viewing a note now opens a menu to search in the note or across all notes.
+- Mobile chat composer sits over a transparent blur gradient matching the top navigation bar and expands or collapses by swiping its handle smoothly into place.
+
+### Fixed
+
+- Locking and unlocking an iPhone now stays on the current note or Home screen instead of jumping to a different screen.
+- "What changed" lists each note once with its latest change, and daily notes show their date instead of *Untitled note* across activity and note lists.
+- Callout type dots render cleanly inside the callout header on mobile instead of shifting past the border.
+- Mention suggestions triggered from the mobile chat `+` menu now stay visible above the rising keyboard.
+- In-note search on iPhone now appears cleanly below the floating navigation bar with a full-width search field.
+
 ## [1.3.1] - 2026-12-09
 
 ### Fixed
