@@ -4,6 +4,15 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-09
+
+### Fixed
+
+- iOS vaults no longer crash when background network activity wakes the app after locking the device.
+- Sync relays keep one persistent live connection with lightweight keepalives instead of reconnecting every 30 seconds, cutting battery and data use.
+- Search by meaning no longer leaves a background Metal keepalive thread running while idle on iOS, iPadOS, and macOS.
+- Local network discovery on iOS suspends cleanly in the background and reconnects automatically when returning to the app.
+
 ## [1.3.0] - 2026-12-09
 
 ### Added
