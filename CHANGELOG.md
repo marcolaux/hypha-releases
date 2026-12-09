@@ -4,6 +4,26 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
+### Added
+
+- Pasting a standalone web URL into Quick Capture on desktop or mobile now clips the page, with an option to keep it as a link.
+
+### Changed
+
+- Mobile sidebar lists now use unified inset cards with multi-level nested tag guides, aligned headers, and no per-row add buttons.
+- Mobile sync drawer now shows compact device rows, header icon actions, presence, swipe-to-remove vaults with confirmation, and a bottom Settings button.
+- Mobile top-right sync indicator now displays the active vault tile with a corner status badge, replacing the bottom vault dock.
+- Desktop folder-tree view selector now sits in a dedicated control bar outside the note guide line without duplicating the filtered count.
+- Desktop sidebar tooltips now appear only for truncated entries, overlaid directly in place and clickable without covering neighboring rows.
+
+### Fixed
+
+- iOS vaults without biometric lock now restore automatically from the keychain after locking and unlocking the phone, with cleaner sync reconnection.
+- Mobile toasts, info hints, popovers, and recording chrome no longer render behind fixed navigation buttons or native iOS toolbars.
+- Connected sync relays now show their relay name instead of appearing as an unnamed device.
+
 ## [1.1.3] - 2026-12-08
 
 ### Added
