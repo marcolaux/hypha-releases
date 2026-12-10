@@ -4,12 +4,21 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-10
+
+### Added
+
+- Right-clicking any attachment in lists, folder view, or preview now offers Copy image, Download, Open externally, Open in new window, Show in note, and properties.
+
 ### Changed
 
-- Settings → Appearance background washes (Silk Horizon, Duo, Mesh) now include subtle procedural grain and appear on iPhone Home, lists, and Settings while open notes stay plain; background animation stays desktop-only.
+- Redesigned desktop Attachments with a masonry/list column, full-width folder view, color-coded storage bar, unified filter pills, and an editor-matched top preview toolbar.
+- Redesigned mobile Attachments with a 3-column gallery and list toggle, storage bar, dock search menu, and native top-bar preview actions.
+- Settings → Appearance background washes add tactile procedural grain over a darker base on desktop and iPhone lists, Home, and Settings.
 
 ### Fixed
 
+- Attachment info sidebars now auto-open only when panes have room, remember their state, and no longer shift centered previews.
 - On iPhone the top bar no longer sits over the clock and the status icons.
 - On iPhone, popup messages appear in the foreground below the header bar, stack cleanly when multiple arrive, and dismiss by swiping without a close button on touch devices.
 - A notes-only backup now leaves out attachment files and works at any vault size; before, it carried the attachments and was refused once the vault grew past one data file. A notes-only backup of a very large vault needs this version or newer to restore.
