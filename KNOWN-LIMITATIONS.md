@@ -62,6 +62,10 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Large backups on iPhone can hit iOS memory limits.** Restoring a very large backup (thousands of notes) directly inside the iOS app can be terminated by iOS for memory; restore large vaults on a desktop computer and pair the phone.
 
+**A backup with attachments holds only the files that are on the device making it.** A file added on another device and never opened here is not in the backup. The backup folder then contains `MISSING-ATTACHMENTS.md`, which lists those files and the vault's other devices; open them on this device, or run the backup on a device that has them. That list is plain text and shows file and device names, unlike the rest of the backup.
+
+**A notes-only backup of a very large vault needs a current version to restore.** Releases up to 1.3.2 read only a notes-only backup that fits one data file (about 8 MB).
+
 **Desktop notifications require Hypha to be running.** macOS, Windows, and Linux receive no notifications while the app is quit.
 
 **Desktop "Reclaim storage" compaction pauses vault writes while running** and checks for free disk space of twice the vault's size before running `VACUUM` on the vault's projection and local databases.
