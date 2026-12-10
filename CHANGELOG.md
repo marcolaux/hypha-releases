@@ -4,6 +4,19 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+
+- Settings → Appearance background washes (Silk Horizon, Duo, Mesh) now include subtle procedural grain and appear on iPhone Home, lists, and Settings while open notes stay plain; background animation stays desktop-only.
+
+### Fixed
+
+- On iPhone the top bar no longer sits over the clock and the status icons.
+- On iPhone, popup messages appear in the foreground below the header bar, stack cleanly when multiple arrive, and dismiss by swiping without a close button on touch devices.
+- A notes-only backup now leaves out attachment files and works at any vault size; before, it carried the attachments and was refused once the vault grew past one data file. A notes-only backup of a very large vault needs this version or newer to restore.
+- A backup with attachments now says which files it could not include because they were never downloaded to this device: the backup folder gets a `MISSING-ATTACHMENTS.md` that lists them and the vault's other devices, and the message after the backup gives the count.
+- Backups are written to disk piece by piece instead of being built in memory first, which lowers the memory a large backup needs, most of all on iPhone and iPad.
+- An automatic backup that could not be written is now announced instead of being skipped without notice.
+
 ## [1.3.2] - 2026-12-09
 
 ### Changed
