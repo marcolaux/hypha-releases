@@ -4,6 +4,90 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-11
+
+### Added
+
+- A note made from a calendar event is titled with the event's name, date and time, in your own formats.
+- On iPhone, a full-screen picture closes with a swipe up or down; a sideways swipe moves to the previous or next file.
+- A day's cover in the daily stream has the same long-press and right-click menu as a note's cover.
+- A file opened from a note steps through that note's files only: swipe on iPhone, arrows on desktop.
+- A long press (iPhone, iPad) or right-click (desktop) on a note's cover opens its actions, such as reposition, change and remove.
+- An empty note shows "Start writing, or type / for blocks" until you type.
+- The Block menu can fold and unfold a heading's section.
+- Local MCP: agents can read and set note types and properties, and filter notes by them.
+- Local MCP: agents can tick tasks, restore from the trash, manage reminders, and publish or unpublish web notes.
+- Local MCP: two new key permissions, Reminders and Publish to the web, are off by default.
+- Local MCP: every publish by an agent shows you the note and waits for you to allow it.
+- Local MCP: device-private notes are never published.
+
+### Changed
+
+- Local MCP: Manage tags now covers deleting tags and creating new tags from a note; "Move to trash" is now "Trash and restore".
+- Menus, pickers, the find bar and What's New share one look on desktop; iPhone and iPad show a keyboard focus ring.
+- Every dialog's main button is a filled accent button, placed last after Cancel; one that deletes is soft red.
+- Empty lists, loading lines and empty screens look the same across views and devices.
+- Delete buttons are a soft red tint with red text everywhere, readable in every theme.
+- Desktop buttons, fields and menu items share one 6 px corner.
+- Desktop text uses five sizes, none smaller than 11 px; menus and dialog titles each share one size.
+- Icons follow one set of sizes and line weights on desktop and iPhone.
+- Buttons that start slow work show a spinner and what they are doing, and ignore extra clicks.
+- Settings actions such as sync, publishing, calendars, search and storage show the same busy state and ignore a second click.
+- Settings switches show a spinner while their change applies.
+- On iPhone, swiping between files and swiping down to close also works for PDFs, videos, text, audio and other files.
+- On desktop, the previous and next arrows show the next file in the same tab.
+- Backups, restores and Markdown exports show their progress, keep it when you leave the page, and can be cancelled.
+- A cancelled backup with attachments leaves no half-written folder behind.
+- Publishing, exporting, printing, emptying the trash and switching vaults show a notification while they run, then the result.
+- A failed empty trash or unpublish now says so.
+- On iPhone, the row you came from fades back to normal after going back.
+- On iPhone, switches, segmented controls, corners and Settings headings follow one set of sizes.
+- On iPhone, sheets with Cancel or Close no longer also show ✕; drawers close by dragging down or tapping outside.
+- On iPhone, the full-screen picture sits centred above the thumbnail bar, and a zoomed picture pans in every direction.
+- Light themes separate the chat composer and the sidebar lists more clearly.
+- Hovered and selected rows look the same in every list, and lines follow your theme's border colour.
+- Warning and success text uses one amber and one green that stay readable in every theme.
+- On iPhone, the theme chooser matches the other settings pages, and hypha's home list fades under the bottom buttons.
+- The editor's spacing is more even between text blocks, lists, checklists and boxes.
+- Callouts fold with the same chevron as headings, and info callouts are teal.
+- Chips share one pill shape, tables show row lines in a rounded box, and code uses one monospace font.
+- Links to other notes are no longer underlined; web links carry a small ↗.
+- On iPhone and iPad, only folded headings show a chevron, and code-block buttons and checkboxes are easier to tap.
+- On narrow screens, lists nested more than three levels deep stop moving right.
+
+### Fixed
+
+- On iPhone, the vault list opens at once, even while a large vault is still opening.
+- On iPhone, starting, switching vaults or reloading shows the vault's name instead of a blank screen.
+- On iPhone, after an automatic lock the app goes straight to the unlock screen without showing the note first.
+- Unlocking a large vault is quicker: the integrity check runs once per launch, after the app is on screen.
+- A vault whose local index is damaged is rebuilt as it unlocks instead of refusing to open.
+- A note type's list is titled with the type's name, not "Tags".
+- Emptying the trash no longer deletes files that a note, cover, style, message or PDF highlight still uses.
+- "Remove unused attachments" moves files to the attachment trash instead of deleting them, and keeps any file in use.
+- When some vault data can't be read yet, unused files are kept, and Settings → Storage names the affected notes.
+- A PDF used only by its highlights is no longer listed as unused.
+- A daily note's files are found again after the daily note is deleted from the trash.
+- A note's cover is no longer lost when its page style changes on two devices at once.
+- A change from another device that arrives while you save now shows at once.
+- "Reset to ‹style›" keeps the note's own cover.
+- A task item holding a callout or nested task keeps its text when imported or pasted from HTML.
+- Restoring a backup says how many notes and files it brought back, and which files the backup lacked.
+- Restoring a large backup with attachments reads one part at a time.
+- An interrupted backup with attachments no longer looks complete, and a restore says when a backup is incomplete.
+- Automatic backup rotation always keeps the newest complete backup with attachments.
+- Notes in the trash of a restored backup start their trash period at the restore.
+- A code block's Wrap button works, and short language tags such as `js` show their language.
+- A heading that nearly fills its line no longer gets an empty second line.
+- Hebrew and Arabic paragraphs run right to left.
+- A video that cannot play has a readable label in light themes, and archived checkboxes no longer look clickable.
+- On iPhone, a tapped row no longer keeps its focus ring after coming back.
+- The text cursor no longer disappears while the Mac runs on battery.
+- The desktop window is see-through again in dark themes.
+- Install in the update dialog shows that hypha is preparing to restart.
+- On iPhone, "Open in…" shows that the file is being prepared, and the attachment info drawer no longer scrolls sideways.
+- New lines, lists and headings settle smoothly instead of jumping or flickering.
+
 ## [1.3.3] - 2026-12-10
 
 ### Added
