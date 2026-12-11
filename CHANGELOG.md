@@ -4,6 +4,12 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-11
+
+### Fixed
+
+- Opening hypha again after a while in the background no longer shows a sync error while it reconnects; an error now shows only when no device is reachable a few seconds later, and goes away once sync works again.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added
