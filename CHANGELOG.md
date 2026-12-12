@@ -4,6 +4,19 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Changed
+
+- Emptying the trash no longer puts files that are still used back on its own: it lists each one with where it is used and lets you delete them anyway, restore them or cancel. The automatic trash cleanup leaves such files in the trash.
+- iPhone: a recording counts as using hypha, so auto-lock waits while it runs and starts counting again when it ends.
+
+### Fixed
+
+- Unlocking the phone with hypha open no longer shows a sync error while it reconnects: the few seconds an error waits for a device now start when hypha is back, not when the screen locked.
+- iPhone recording is harder to get stuck. A double press of the record shortcut no longer stops the recording at once. A press while the last recording is still saving starts a new one. Locking the vault mid-recording stops the microphone and saves the recording to the daily note once you unlock. A daily note closed while it records gets the recording when you stop. A transcription that never finishes no longer leaves "Saving…" on screen. The recording's Live Activity ends when hypha is closed.
+- iPhone: Cancel in the share sheet closes it at once. If the microphone is not allowed, recording now says where to allow it.
+- iPhone: a recording whose Lock Screen display iOS refused at the start gets it the next time hypha is in front. If Live Activities are turned off for hypha, the first recording says so and where to turn them on.
+- iPhone: a record shortcut, widget or link that opens hypha after auto-lock has locked it is no longer lost: it records once you unlock.
+
 ## [1.4.1] - 2026-12-11
 
 ### Fixed
