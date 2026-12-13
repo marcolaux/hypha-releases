@@ -54,7 +54,7 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Background sync of a closed vault is Mac-only.** On macOS, with *Sync in the background* enabled, vaults without Touch ID open in the background to sync. Vaults protected by Touch ID (or locked vaults with no window open) stay locked and keep syncing verified ciphertext directly into `truth.sqlite` ("Locked — receiving") to project on the next unlock. Windows and Linux quit when the last window closes.
 
-**Push notifications on iPhone require a relay with Apple push credentials, and iOS relay registration is not yet wired end to end.** A self-hosted relay cannot send APNs pushes without Apple's push key. When enabled, a Hypha 1.0 relay sends a constant, content-free wake alert (`hypha` — `New activity`) carrying no sender name, vault name, message kind, or text. The iOS app does not yet transmit `POST /v1/push/register` requests to relays, and `@mention` push triggers in notes are not yet wired.
+**Push notifications on iPhone require a relay with Apple push credentials, and iOS relay registration is not yet wired end to end.** A self-hosted relay cannot send APNs pushes without Apple's push key. When enabled, a Hypha 1.0 relay sends a constant, content-free wake alert (`hypha` — `New activity`) carrying no sender name, vault name, message kind, or text. The iOS app does not yet transmit `POST /v1/push/register` requests to relays, and APNs `@mention` push triggers in notes on iOS are not yet wired (desktop and online synced devices receive `@mention` banners over sync).
 
 ---
 
@@ -117,6 +117,12 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 **Publishing to S3** has been tested primarily against local MinIO / standard S3-compatible endpoints; temporary STS credentials and custom CDN invalidation are not built in.
 
 **A table's sticky header band** lifts multi-row headers as one, skips rows that mix header and ordinary cells, and measures on scroll.
+
+**Quotes, Literature & colour field — update every device together.** Releases older than 1.3.2 drop the `quote` mark attribute when editing a highlighted note, and releases 1.4.2 and earlier write note colours through the retired relation edge; after conversion, a colour edit made by an un-updated device is discarded. Keep all devices in a shared vault updated together.
+
+**Quotes editor & version-restore edge cases.** Cutting a highlight in one window and pasting it into another window that has never loaded that quote creates a copy and leaves the original quote without an anchor; undoing a paste that minted a new quote leaves an unanchored copy. Restoring a note version from before a private/shared scope move brings back marks without a live quote in the new scope, and restoring a version does not automatically restore a quote that was trashed while its mark stayed. Toggling a note's "Template" flag while it is open takes effect once reopened.
+
+**Literature metadata lookups can be switched off at any time.** When *Look up publication data* is enabled (*Settings → Capture & web clips*), adding or clipping a scholarly work queries Crossref, OpenAlex, the German National Library (DNB) or lobid.org using only the work's identifier (DOI, ISBN, PMID, PMCID, OpenAlex ID or DNB IDN), plus your IP address — never note prose. Turning the setting off disables all catalogue requests; Unpaywall is not called, and Local MCP quote/literature tools never make network requests.
 
 ---
 
