@@ -4,6 +4,41 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
+> **Update every device together:** this release converts highlights, PDF marks, Book/Article notes and note colours to the new Quotes and Literature format. Devices still running an earlier release drop quote attributes and their colour edits do not apply after conversion.
+
+### Added
+
+- Highlighting a passage in a note, PDF or EPUB saves it as a Quote with its own views, filters and related quotes.
+- Clicking a quote jumps back to the exact passage, PDF page or EPUB position.
+- On iPhone, passages shared from Safari, Apple Books or Kindle open a quote capture sheet.
+- Book and Article merge into Literature, with library, table, bookshelf and bibliography views.
+- A Literature page shows its document with synced reading progress, your notes, its quotes and references cited in the text.
+- Cite formats works in APA, Chicago, MLA, BibTeX and CSL-JSON, and typing `[@` in a note suggests citation keys.
+- Duplicate works fold automatically by DOI, and matching ISBNs or web addresses offer a one-click merge.
+- Open EPUB books directly in hypha with a table of contents, font scaling, search and highlights.
+- Add works by DOI, ISBN, arXiv, PubMed, OpenAlex, DNB or URL, or import BibTeX, RIS and CSL-JSON bibliographies.
+- Web clips of articles offer one-click PDF attachment and carry abstracts and keywords into Literature.
+- A new File property attaches files to a note type and keeps them from being removed as unused.
+- Saved views of note types, notebooks, tags, All Notes and Unsorted can be pinned to the sidebar; empty New views hide.
+- Clicking the Properties header collapses it to a one-line summary, synced across devices with a per-type default.
+- Local MCP: agents can search, read, create and cite Quotes and Literature offline, and read highlight colours on passages.
+- Local MCP: agents can mention people in notes, daily notes, quote comments, chat and comments, with agent-attributed notifications.
+- Local MCP: Settings shows each connected agent's running tool, open note with a clickable link, and recent activity.
+
+### Changed
+
+- Clicking a colour in the sidebar opens Quotes and Notes tabs on desktop and iPhone, and its count sums both.
+- List, note, person and file properties merge entry by entry across offline devices, and each note keeps a single colour.
+- Web clips strip highlights from the source page so foreign highlights do not become your quotes.
+- Saved passage bookmarks convert automatically into Quotes.
+
+### Fixed
+
+- Editing a date in a note updates its daily-note link across all date formats without splitting note links containing dates.
+- Mentioning a person in a note notifies their synced desktop and iOS devices reliably, also when switching notes or locking.
+
 ## [1.4.2] - 2026-12-12
 
 ### Changed
