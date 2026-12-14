@@ -4,6 +4,32 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-14
+
+### Added
+
+- Inline Quote formatting (`⌘⇧Q` / `Ctrl+Shift+Q`) sits beside Highlight in the toolbar, selection bubble, menus and mobile bar.
+- PDF and EPUB readers add a dedicated Quote button beside the highlight colours.
+- Backups can be restored as a new independent vault with a fresh recovery key and disconnected sync.
+- With *Hide empty* active on a note type, *Add property* lists hidden empty fields first for quick reveal.
+- A new Links view in the right sidebar shows an expandable incoming and outgoing link tree, including note properties.
+- Comments can be added directly to a note without selecting text first, grouped above passage comments.
+
+### Changed
+
+- Bookmarks are now Highlights: highlighting in notes, Markdown, PDFs or EPUBs stays a highlight and no longer creates a Quote.
+- Earlier uncurated bookmark-converted quotes move back out of Quotes into Highlights automatically.
+- Automatic backups include attachments by default and deduplicate attachment files once per vault.
+- Typed notes with empty or short bodies keep a compact editor height so sections below stay visible.
+
+### Fixed
+
+- Restoring a backup after rotating the recovery key unlocks pre-rotation data and preserves relays, discovery, search and message ownership.
+- Restoring an already-present vault offers opening it, replacing it or forking a new vault, and rejects invalid backup files upfront.
+- Cancelling Touch ID right after backup recovery keeps the vault ready to unlock with its passphrase.
+- Opening or switching right sidebars on a narrow pane opens directly in overlay mode without shrinking the editor first.
+- Note type editor rows wrap cleanly on narrow mobile screens, and citation key popovers use an opaque surface.
+
 ## [1.5.0] - 2026-12-13
 
 > **Update every device together:** this release converts highlights, PDF marks, Book/Article notes and note colours to the new Quotes and Literature format. Devices still running an earlier release drop quote attributes and their colour edits do not apply after conversion.
