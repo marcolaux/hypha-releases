@@ -4,6 +4,12 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-14
+
+### Changed
+
+- Removed the divider lines between sections in the desktop sidebar.
+
 ## [1.5.1] - 2026-12-14
 
 ### Added
