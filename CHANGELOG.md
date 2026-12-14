@@ -4,6 +4,14 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-14
+
+### Fixed
+
+- Opening or indexing a large vault no longer freezes startup or loses search progress when the app closes early.
+- iPhone: locking or switching away while a vault opens no longer shows a startup error or leaves the dock over it.
+- Syncing notes with converted highlights no longer fails while note content is still arriving from another device.
+
 ## [1.5.3] - 2026-12-14
 
 ### Added
