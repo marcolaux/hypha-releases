@@ -29,20 +29,22 @@ central server required.
   permanent delete — so concurrent edits on multiple devices converge without
   conflicts.
 - **Links are relations.** A note→note link (typed with `@` or `[[`), an inline
-  `#tag` chip, a notebook, a bookmark, an attachment and a reminder are all
-  edges in one relation table — so backlinks come free, and links
-  converge across devices by the same rules as everything else. Link to a note
-  that does not exist yet and hypha writes it for you, inheriting the tags and
-  notebooks of the note you linked from.
-- **Bookmarks.** A bookmark is a colour that marks a whole note *and* marks
-  passages: highlight text in a note or in a PDF and it belongs to that
-  bookmark. Clicking a bookmark in the sidebar lists every note and every
-  highlighted passage that carries it, and opens the note or the PDF at it.
-- **Note types and typed properties.** A note can be a Movie, a Book, a Recipe,
+  `#tag` chip, a notebook, a reminder and an attachment are edges in one
+  relation table (alongside a note's highlight colour) — so backlinks come free,
+  and links converge across devices by the same rules as everything else. Link
+  to a note that does not exist yet and hypha writes it for you, inheriting the
+  tags and notebooks of the note you linked from.
+- **Highlights, Quotes and Literature.** A highlight colour marks a whole note
+  *and* highlights passages in notes, PDFs and EPUBs: clicking a highlight in
+  the sidebar lists every note, passage and file that carries it and jumps
+  straight to it. Passages worth curating can be saved separately as **Quotes**
+  (`⌘⇧Q` in notes, or the **Quote** button in the PDF and EPUB readers) linked
+  to **Literature** works with citations, shelves and bibliographies.
+- **Note types and typed properties.** A note can be a Movie, Literature, a Recipe,
   an Event or a type you make, with its own properties under the title. A web
   clip is typed by what the page is and its details filled in from the page —
   on a Mac or an iPhone with Apple Intelligence, by the on-device model.
-- **Views.** Every notebook, tag, bookmark or type page has saved views — a
+- **Views.** Every notebook, tag, highlight or type page has saved views — a
   list, cards, a table with a column per property, a board in columns made
   from a property, a calendar by a date property — and the Tasks page has a
   board and a calendar of its own. Views sync; the phone shows them as chips.
@@ -61,17 +63,19 @@ central server required.
 - **Chat and comments.** A vault-wide chat between the people whose devices
   share the vault, and comment threads anchored to a passage of a note that
   follow the text through edits. Messages are sealed and signed like notes.
-- **Content-addressed attachments.** Images, video, audio, PDFs and documents
+- **Content-addressed attachments.** Images, video, audio, PDFs, EPUBs and documents
   are stored as deduplicated ciphertext blobs, transferred in chunks, and can
-  carry tags, notebooks and bookmarks of their own. Text in a picture and words
+  carry tags, notebooks and highlights of their own. Text in a picture and words
   in a recording are read on the device and made searchable.
 - **Notes that come to you.** Reminders that fire natively on both platforms,
   daily notes as a continuous stream with the events of calendars you
   subscribe to, note history you can restore from,
   templates, an archive and a trash — and web pages clipped into notes,
   sanitized on the way in.
-- **Backups.** One automatic backup kept by day, week and month, plus manual
-  backup and restore. A restore merges, so it never clobbers newer local notes.
+- **Backups.** One automatic backup (including deduplicated attachments by
+  default) kept by day, week and month, plus manual backup and restore. A
+  restore merges so it never clobbers newer local notes, or can restore a backup
+  as a separate new independent vault.
 - **Optional always-on relay.** `hypha-peer` is a headless, ciphertext-only
   store-and-forward daemon, so two devices that are rarely online together can
   still sync. It never holds a vault's read keys.
@@ -102,11 +106,11 @@ and one that can only carry ciphertext.
 
 **Between notes.** The same shape runs one level down, in how notes hold on to
 each other. There is no separate "links" feature: a note→note link, a tag on a
-note, a notebook holding a note, a bookmark, an attachment and a reminder are
-all one kind of thing — a row in a single general-purpose edge table
-(`p_edge`), untyped at the schema level and merged by the same rules as every
-other vault record. Notebooks are the one place a hierarchy is imposed on top;
-underneath, it is all the same undirected-in-practice tissue.
+note, a notebook holding a note, an attachment and a reminder are all one kind
+of thing — a row in a single general-purpose edge table (`p_edge`), untyped at
+the schema level and merged by the same rules as every other vault record.
+Notebooks are the one place a hierarchy is imposed on top; underneath, it is all
+the same undirected-in-practice tissue.
 
 Two consequences worth naming:
 
