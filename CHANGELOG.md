@@ -4,6 +4,13 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-14
+
+### Added
+
+- Local MCP can now be toggled on or off and scoped per vault directly from the title bar vault switcher.
+- The title bar vault pill shows live Local MCP status and connected agent count when enabled.
+
 ## [1.5.2] - 2026-12-14
 
 ### Changed
