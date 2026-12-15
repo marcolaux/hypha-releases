@@ -4,6 +4,22 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-12-15
+
+### Added
+
+- Sync settings now show clear status notices for all vault members when a relay is read-only (grace period), out of storage, or paused, and automatically back off instead of retrying suspended relays in a tight loop.
+- Hosted relay enrolment now attaches a vault-admin ownership proof and prefers an already-synced vault subscription key before minting a new one.
+
+### Changed
+
+- Hosted relay storage usage now formats larger allowances cleanly in GB (and MB below 1 GB) using locale-aware numbers.
+
+### Fixed
+
+- iPhone and iPad: unlocking the device after locking it with Hypha open no longer crashes while on-device image recognition is running.
+- Upgrading a vault with many imported highlights restores every highlight on the first unlock and syncs cleanly with older devices.
+
 ## [1.5.4] - 2026-12-14
 
 ### Fixed
