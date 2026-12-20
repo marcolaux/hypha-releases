@@ -4,6 +4,31 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
+### Added
+
+- Projects, Areas, Contacts and custom collecting types gather linked tasks from meetings, daily notes and headings in one Tasks section.
+- A new built-in Area type and a Project Area field group ongoing responsibilities across projects.
+- The Tasks board can group columns by Project, Area, Contact or any collecting note type, with drag-and-drop filing.
+- Home offers weekly and monthly Tidy reviews to file unsorted notes, merge near-duplicates, name untitled notes and surface themes.
+- A stepped Weekly Task Check helps reschedule overdue items, link unfiled tasks and plan the coming week.
+- Notes with unlinked tasks show a suggestion bar to connect loose tasks to matching projects or contacts.
+- Settings adds a Language models page supporting Apple Intelligence, a local model server on this computer, or optional local downloads.
+- Day summaries, Tidy reviews, note title suggestions, web-clip structuring and translations now run locally on Windows, Linux and macOS.
+- Optional local vision and speech downloads bring image OCR, search descriptions, whiteboard handwriting and voice-note transcription to Windows, Linux and macOS.
+
+### Changed
+
+- Day summaries now group the day's changes by project and area, reading recent edits, meeting details and completed tasks for context.
+- A note's Connections now list the notes it names in a property (a meeting's Contacts, a task's Project) under "Outgoing", next to the notes it links in its text, with the property's name beside each one.
+- iPhone settings look the same on every page now: the note-type editor (in Settings and from a note's type menu) uses the same cards, text sizes and switches as the rest of Settings, and labels no longer get squeezed by long choices or info buttons.
+- On iPhone, a note's ⋯ menu opens its table of contents, its connections and its links in a drawer, as the desktop's right sidebar shows them; a whiteboard's ⋯ menu opens its board text.
+
+### Fixed
+
+- Linux AppImage, archive and Flatpak builds now show the Hypha window, dock and notification icon across desktop environments.
+
 ## [1.5.5] - 2026-12-15
 
 ### Added
