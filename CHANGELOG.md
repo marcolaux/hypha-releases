@@ -4,6 +4,29 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-21
+
+### Added
+
+- Unlinked tasks can now be linked to any Project, Area, Contact or collecting type from a searchable picker beside the default suggestion.
+- Weekly Task Check and Tidy can now be opened from the command palette, and Weekly Task Check is reachable from the Tasks view header.
+- Unlinked tasks that belong to standalone checklists can now be dismissed from the No project list with Undo.
+- Plan week now lets you switch between this week and next week, filter by weekday workload, and search all open tasks.
+- Unsorted notes in Tidy review can now be archived or moved to Trash directly, and duplicate clusters of three or more notes let you choose which copy to keep.
+
+### Changed
+
+- Tidy review and Weekly Task Check now open as regular tabs so you can switch to notes or work side by side without losing your place.
+- Clicking a task in Weekly Task Check opens its note scrolled directly to that task line, and right-clicking opens the full task menu.
+- Weekly Task Check now sorts tasks with suggestions to the top of No project and adds Today, Tomorrow and date-picker actions for overdue tasks.
+- Tidy review now shows a clickable queue strip with skipped-item recovery and switches between Weekly and Monthly inside one Tidy tab.
+- Collected Tasks sections now note that new tasks are added to today's daily note and support the right-click task menu.
+
+### Fixed
+
+- Monthly review now shows quiet projects matching the count shown on Home instead of appearing empty.
+- Home no longer shifts layout after opening while Tidy counts load.
+
 ## [1.6.0] - 2026-12-20
 
 ### Added
