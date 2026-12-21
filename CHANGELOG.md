@@ -4,6 +4,12 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-21
+
+### Fixed
+
+- iPhone and iPad: the vault switcher no longer shows one vault named by random letters instead of all vaults after the device was locked.
+
 ## [1.6.1] - 2026-12-21
 
 ### Added
