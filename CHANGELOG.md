@@ -4,6 +4,12 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-12-22
+
+### Fixed
+
+- Windows and Linux builds are published again.
+
 ## [1.6.2] - 2026-12-21
 
 ### Fixed
