@@ -37,14 +37,15 @@ update installing, not the app misbehaving. If a build turns out not to be
 notarized, each update is signed with a different identity, so macOS asks you
 to re-grant local-network permission after updating. A copy older than 0.98.9
 that "updated" and came back on the same version needs one fresh install from
-the DMG; see [Known limitations](KNOWN-LIMITATIONS.md).
+the DMG.
 
 ---
 
 ## Windows
 
 The Windows build is **unsigned** and tested only occasionally — see
-[Known limitations](KNOWN-LIMITATIONS.md).
+[Known limitations](KNOWN-LIMITATIONS.md). It is built for 64-bit Intel/AMD
+(x64) only.
 
 1. From the latest release, download the installer (`.exe`), or the
    `_portable.exe` if you want to run Hypha without installing it.
@@ -55,7 +56,7 @@ The installed copy checks for updates and offers to install them.
 
 ## Linux
 
-Three forms, all unsigned and tested only occasionally:
+Three forms, x64 only, all unsigned and tested only occasionally:
 
 - **Flatpak** (updates through `flatpak update` or your software center):
   ```bash
@@ -164,8 +165,9 @@ you do not need a relay of your own: on a device that is an admin of the
 vault, open **Settings → Sync → Add a relay**, enter the code under *hypha's relay*, and the vault is enrolled on
 hypha's relay with a small quota of vaults and storage per code. The relay sees
 ciphertext only, like any relay; the service behind the codes can see your
-key's public half, the ids and discovery keys of the vaults enrolled with it,
-how many bytes they store, and your IP address — never vault keys, note
+key's public half, the ids and discovery keys of the vaults enrolled with it, the
+signed membership changes that show an admin asked (device public keys and
+roles), how many bytes they store, and your IP address — never vault keys, note
 content, or an email address (there is none). **Stop using** in the same place un-enrols the vault.
 
 ---
@@ -187,6 +189,13 @@ password to recover.
 
 Sync needs both devices to be running. There is no server holding a copy while
 one of them is asleep.
+
+**Optional models (desktop).** Search by meaning works as installed. The
+language, picture and speech features of a computer without Apple's own are set
+up under **Settings → Language models**: point hypha at a model server on the
+same computer, or download a model there — about 2.3 GB for text, 1.5 GB for
+pictures and handwriting, 0.6 GB for speech, from Hugging Face, only when you
+press Download.
 
 ---
 
