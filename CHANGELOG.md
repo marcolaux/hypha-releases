@@ -4,6 +4,52 @@ All notable changes to hypha. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+### Added
+
+- iPhone 15 Pro and later: talk to hypha. Ask in German about your notes, a day or a list, and hypha reads out the answer.
+- Talking starts from the search button, a widget, Control Center, the app icon, a shortcut or the Action button. Needs iOS 27 and Apple Intelligence.
+- Everything you say to hypha is handled on the iPhone. Nothing is written unless you tap "Add to daily note".
+
+### Changed
+
+- iPhone: a tap on the search button searches everything. Touch and hold it for other searches, for talking, and to choose what a tap does.
+- Tasks opens with every open task listed under its note. "Individual tasks" above the list turns that off.
+- The properties above a note start folded into one line. hypha remembers for each note whether you opened them; a note type can start open.
+- A new note or task you leave empty goes to the Trash when you close its tab, or on the iPhone when you leave it.
+- iPhone and iPad: adding a Daily note or New note widget asks which vault it opens. This needs iOS 18; Edit Widget changes it later.
+- Mac, Windows and Linux: note types are a group of their own in the sidebar, which you can fold and drag.
+- "Open as page" moves a notebook, tag or type into the tab, and the list beside it goes on to All Notes.
+- The note map sorts notes into topics. Before, a vault usually came out as one large group.
+- Headings in a note are no longer larger than its title.
+- The New menu names each note type beside its icon.
+- Dates in properties, quotes, file details and Local MCP keys follow the date format from Settings.
+- Settings: "Web search" and "Search index" replace two entries that were both called "Search engine", and the backup rules say what they keep.
+- The privacy policy names more of the existing network requests, such as publication look-ups, model downloads and web searches. The app sends nothing new.
+- PDF pages without their own fonts use Liberation Sans 2.1.5 under the SIL Open Font License instead of a GPL copy.
+
+### Fixed
+
+- Tasks shows every note with tasks right after opening a vault, and its number is complete.
+- Search says when no note contains what you typed, above the related notes it suggests instead.
+- The number beside Tasks, the weekly task check and the daily overview leave out the tasks of archived notes.
+- A task shows its due day once, in your date format, and tasks from a daily note name the day.
+- Search finds words at the start and end of list items. hypha updates existing vaults in the background when it first opens them.
+- The number beside All Notes matches the list.
+- Screen readers name six more buttons of the editor's toolbar, and those behind its "more" button.
+- Mac, Windows and Linux: after a crash, the recovery copy of open notes stays in memory. Before, it was unencrypted in the app's browser storage.
+- iPhone: the Dictate shortcut starts listening at once and adds what you said to today's daily note. Press again or tap Stop to finish.
+- iPhone: the Control Center buttons for recording, a quick note and a photo run inside hypha, and recording starts sooner.
+- iPhone: a second "Note in hypha" while the first is still waiting for an unlock is added to it instead of replacing it.
+- iPhone: pressing the photo shortcut again while the camera is open no longer gets in the way of the photo you are taking.
+- iPhone: when hypha may not use the camera, the message says where to allow it.
+- iPhone: the quick actions on the app icon and the permission questions appear in German on a German iPhone.
+- The welcome notes and the vault tour name the recovery key and the six-digit code instead of a passphrase, which vaults do not have.
+- Tidy and the suggestions under a note no longer offer the notebook and tag of the welcome notes in a new vault.
+- German: the hint about unsorted notes starts by saying that everything is saved.
+- iPhone: the search no longer lists Weekly tidy and Weekly task check, which opened an empty page.
+
 ## [1.6.3] - 2026-12-22
 
 ### Fixed
