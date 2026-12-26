@@ -1,0 +1,74 @@
+# hypha
+
+> hypha is a local-first, post-quantum end-to-end encrypted notes app for macOS (Apple silicon), Windows, Linux, iPhone and iPad. Rich writing, typed properties & views, built-in EPUB/PDF Quotes & Literature, Daily Notes, on-device semantic search, optional Local MCP for AI agents, and peer-to-peer sync between your own devices. No account, no server, no one in between.
+
+Site: https://hypha.miniml.net/ (English) and https://hypha.miniml.net/de/ (German).
+
+## Feature pages
+
+- Writing & Editor: https://hypha.miniml.net/features/writing/
+- Note Types, Properties & Views: https://hypha.miniml.net/features/organise/
+- Quotes, Highlights & Literature: https://hypha.miniml.net/features/quotes-literature/
+- Daily Notes, Tasks & Calendars: https://hypha.miniml.net/features/days/
+- On-Device Search & Note Map: https://hypha.miniml.net/features/find/
+- Local MCP & AI Agents: https://hypha.miniml.net/features/mcp/
+- Shared Vaults, Chat & Comments: https://hypha.miniml.net/features/together/
+- P2P Sync, Post-Quantum Encryption & Portability: https://hypha.miniml.net/features/sync-security/
+
+## Use cases
+
+- Journalists & Investigative Reporters: https://hypha.miniml.net/use-cases/journalists/
+- Academics & Researchers: https://hypha.miniml.net/use-cases/academics/
+- Developers & Engineers: https://hypha.miniml.net/use-cases/coders/
+- Privacy & Security-Conscious: https://hypha.miniml.net/use-cases/privacy/
+- Families & Households: https://hypha.miniml.net/use-cases/families/
+- Writers & Authors: https://hypha.miniml.net/use-cases/writers/
+- Consultants & Small Teams: https://hypha.miniml.net/use-cases/teams/
+- Personal Knowledge & Daily Life: https://hypha.miniml.net/use-cases/personal/
+
+## Comparisons
+
+- hypha vs Evernote: https://hypha.miniml.net/vs/evernote/
+- hypha vs Obsidian: https://hypha.miniml.net/vs/obsidian/
+- hypha vs Notesnook: https://hypha.miniml.net/vs/notesnook/
+- hypha vs Standard Notes: https://hypha.miniml.net/vs/standard-notes/
+- hypha vs Joplin: https://hypha.miniml.net/vs/joplin/
+- hypha vs Notion: https://hypha.miniml.net/vs/notion/
+- hypha vs Apple Notes: https://hypha.miniml.net/vs/apple-notes/
+- hypha vs Logseq: https://hypha.miniml.net/vs/logseq/
+- hypha vs Anytype: https://hypha.miniml.net/vs/anytype/
+- hypha vs Capacities: https://hypha.miniml.net/vs/capacities/
+
+## What it is
+
+- Rich CRDT editor (TipTap over Yjs): inline `@` note links and `#` tag chips as live graph edges, calculating tables (`=SUM(...)`), inline math (`3 + 3 =`), folding headings and lists, tasks, footnotes, callouts, code blocks, RTL support, embedded per-shape CRDT whiteboards, page styles and version history.
+- Note types and vault-wide properties (Literature, Project, Area, Meeting, Recipe, Movie, TV series, Product, Event, Contact, Organization, custom types) with Table, Board, Calendar, Cards and List views, natural-language filters, rollups, formulas, collapsible synced Properties headers, and sidebar-pinned views.
+- Quotes, Highlights & Literature: built-in EPUB and PDF readers with synced reading progress; separate lightweight Highlights and curated Quotes (`⌘⇧Q`) with exact jump-back links and iOS share-extension capture; Library, Table, Bookshelf and Bibliography views; import by DOI, ISBN, arXiv, PubMed, OpenAlex, DNB, URL, BibTeX, RIS and CSL-JSON; APA, Chicago, MLA, BibTeX and CSL-JSON citations plus `[@citeKey]` picker.
+- Daily Notes & Tasks: continuous daily stream with sticky header and timeline rail, `.ics` / Nextcloud / Microsoft 365 calendar subscriptions, one-tap Meeting notes, Tasks board and calendar, native reminders, Quick Capture, iOS Control Center, Lock Screen widgets, Dynamic Island voice recording with local transcription, and an on-device daily summary.
+- Tasks & reviews: Projects, Areas and Contacts collect their linked tasks; weekly and monthly Tidy reviews and a Weekly Task Check.
+- On-device search & Note Map: SQLite FTS5 full-text search + bundled local `llama.cpp` semantic search (`granite-embedding-97m-multilingual-r2`) on desktop and iPhone/iPad; on-device image OCR and voice transcription (on Windows and Linux through optional models); Note Map (Meaning clusters & Link graph), expandable Links tree and unlinked mentions.
+- Language models: Apple Intelligence where the device has it; on a desktop otherwise a model server on the same computer or optional downloaded models. No cloud model.
+- Optional Local MCP (desktop): loopback-only (127.0.0.1) MCP server with per-vault toggle and live agent readout in the title bar, named API keys with granular permissions, live agent cursors and presence, `@person` mentions with agent attribution, mandatory human confirmation before any web publish, and automatic refusal of device-private notes.
+- Shared vaults: zero-server multiplayer vaults with Owner, Member, Guest (read-only) and Relay roles, live cursors, vault chat, document-level comments and anchored passage comments.
+- Portability & publishing: import from Obsidian, Markdown folders, Standard Notes backups, BibTeX/RIS/CSL-JSON; export as Markdown, PDF or portable encrypted backups; automatic daily/weekly/monthly deduplicated backups with merge-restore or vault fork; static S3 publishing (hand-rolled SigV4, optional E2EE).
+
+## How encryption & sync work
+
+- Encrypted at rest in SQLCipher (`truth.sqlite` + rebuildable `projection.sqlite`); content and attachments sealed with XChaCha20-Poly1305; vault read keys wrapped per device with hybrid post-quantum X-Wing (ML-KEM-768 + X25519); Ed25519-signed membership log; 24-word recovery key (no account, no passphrase).
+- Process isolation: per-vault Vault Host `utilityProcess` on desktop, native JavaScriptCore Vault Host outside the WebView on iOS.
+- Transport over authenticated `Noise_XX`: LAN UDP beacons + TCP, Hyperswarm DHT hole-punching across the internet, and optional self-hosted or beta ciphertext-only relay (`hypha-peer`).
+
+## Facts
+
+- No account, no e-mail address, no telemetry, no analytics on the website.
+- Cost: the apps are free. License: Hypha Source Available License 1.0 (use, read, change and share at no charge; not for sale by others) — not OSI open source.
+- Status: active release line (1.6.x). The cryptography has not been independently audited yet. Intel Macs are not supported; Android is not shipped yet; iPhone and iPad are distributed via TestFlight.
+- Author: Marco Laux.
+
+## Links
+
+- Download and release notes: https://github.com/marcolaux/hypha-releases/releases
+- Install guide (including hypha-peer relay): https://github.com/marcolaux/hypha-releases/blob/main/INSTALL.md
+- Known limitations: https://github.com/marcolaux/hypha-releases/blob/main/KNOWN-LIMITATIONS.md
+- Changelog: https://github.com/marcolaux/hypha-releases/blob/main/CHANGELOG.md
+- Privacy policy: https://github.com/marcolaux/hypha-releases/blob/main/privacy.md
