@@ -1,6 +1,6 @@
 # Known limitations
 
-This is the list of things to know about Hypha 1.0, written for someone deciding whether to trust it with their notes. Most of what is here is a deliberate trade-off rather than a bug waiting to be fixed.
+This is the list of things to know about Hypha, written for someone deciding whether to trust it with their notes. Most of what is here is a deliberate trade-off rather than a bug waiting to be fixed.
 
 If something here is a dealbreaker for you, that is the right reaction, and saying so is useful.
 
@@ -30,7 +30,7 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **A subscribed calendar is fetched and stored on that computer only.** Settings → Calendars takes a webcal or `.ics` address on a Mac or PC; that computer fetches it about once an hour while the app is open, and stores the fetched events encrypted in its local `projection.sqlite` (only the calendar's name, colour, and kind sync with the vault — fetched events do not sync to other devices, and the phone does not fetch calendars on its own). The address stays in that computer's keychain and is sent only to the host it names, with your IP address. Calendars are read-only in Hypha. CalDAV servers (such as Nextcloud) take a username and app password stored in the keychain; over plain `http://` they are sent unencrypted on your local network, and self-signed or private-CA certificates are not accepted. Microsoft accounts (Outlook.com / Microsoft 365) sign in through your browser; work or school accounts may require admin approval. iCloud CalDAV, Digest auth, Google OAuth, and all-day events on the day's timeline rail are not supported (all-day events appear in the day's Calendar rows). Only an admin device can add or remove a calendar in the UI.
 
-**Weather and optional photo places send a coarse position off the device.** Weather uses Open-Meteo, which receives a place you typed or your device's position rounded to two decimals (about a kilometre) and a date, plus your IP address. The position stays in local settings and is never written into a note. Hypha never raises a location prompt except from *Use my location* in Settings. On macOS, Electron's geolocation can time out without answering; Hypha gives up after 8 seconds and falls back to the place you typed. On iPhone and iPad, with *Note where I captured it* enabled, a photo's rounded position is sent to Apple's geocoder when you open its Info or use Quick Capture so it can display a place name; with it off, nothing is sent.
+**Weather and optional photo places send a coarse position off the device.** Weather uses Open-Meteo, which receives what you type when you search for a place, and the chosen place or your device's position rounded to two decimals (about a kilometre) and a date, plus your IP address. The weather position stays in local settings and is never written into a note. Hypha never raises a location prompt except from *Use my location* in Settings. On macOS, Electron's geolocation can time out without answering; Hypha gives up after 8 seconds and falls back to the place you typed. On iPhone and iPad, with *Record the place* enabled, a photo's rounded position is sent to Apple's geocoder when you open its Info or use Quick Capture so it can display a place name; with it off, nothing is sent.
 
 ---
 
@@ -46,7 +46,7 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Permanently deleting a note drops its ciphertext from a relay on handover or prune, while keeping the signed deletion header.** Your own devices drop purged content chunks and refuse to accept them back. A relay drops chunks of purged items automatically at the end of a clean sync handover, or when its operator runs `hypha-peer prune` (`--superseded` also drops compacted version chunks; `--vacuum` reclaims freed SQLite pages on disk while the relay is stopped). The signed truth log headers stay on the relay so late-syncing devices can verify the deletion.
 
-**A relay learns connection and protocol metadata, never note content.** A relay sees your IP address, entitled vault scope IDs (and discovery keys if LAN or DHT discovery is enabled), member device public keys, op headers (author public key, op kind, item IDs including attachment plaintext hashes, and `notifyClass` — whether an op is a chat message, comment, or mention), connection timings, and byte volumes — never note text, titles, or file contents. An enrolled hosted relay's enrolment service sees your enrolment public key, enrolled scope IDs and discovery keys, byte volumes, and IP address — never vault read keys, note content, or an email address.
+**A relay learns connection and protocol metadata, never note content.** A relay sees your IP address, entitled vault scope IDs (and discovery keys if LAN or DHT discovery is enabled), member device public keys, op headers (author public key, op kind, item IDs including attachment plaintext hashes, and `notifyClass` — whether an op is a chat message, comment, or mention), connection timings, and byte volumes — never note text, titles, or file contents. An enrolled hosted relay's enrolment service sees your enrolment public key, enrolled scope IDs and discovery keys, the vault's signed membership changes sent to prove that an admin asked (device public keys and roles), byte volumes, and IP address — never vault read keys, note content, or an email address.
 
 **A relay in `grace-readonly` rejects new writes, including membership removals.** While a hosted relay is in its 60-day read-only grace window, devices can still read and sync directly peer-to-peer, but new signed changes must reach peers directly or wait until the relay is active again.
 
@@ -54,7 +54,7 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Background sync of a closed vault is Mac-only.** On macOS, with *Sync in the background* enabled, vaults without Touch ID open in the background to sync. Vaults protected by Touch ID (or locked vaults with no window open) stay locked and keep syncing verified ciphertext directly into `truth.sqlite` ("Locked — receiving") to project on the next unlock. Windows and Linux quit when the last window closes.
 
-**Push notifications on iPhone require a relay with Apple push credentials, and iOS relay registration is not yet wired end to end.** A self-hosted relay cannot send APNs pushes without Apple's push key. When enabled, a Hypha 1.0 relay sends a constant, content-free wake alert (`hypha` — `New activity`) carrying no sender name, vault name, message kind, or text. The iOS app does not yet transmit `POST /v1/push/register` requests to relays, and APNs `@mention` push triggers in notes on iOS are not yet wired (desktop and online synced devices receive `@mention` banners over sync).
+**Push notifications on iPhone require a relay with Apple push credentials, and iOS relay registration is not yet wired end to end.** A self-hosted relay cannot send APNs pushes without Apple's push key. When enabled, a Hypha 1.0 relay sends a constant, content-free wake alert (`hypha` — `New activity`) carrying no sender name, vault name, message kind, or text. The iOS app does not yet transmit `POST /v1/push/register` requests to relays, so no relay can wake an iPhone (desktop and online synced devices receive `@mention` banners over sync).
 
 ---
 
@@ -64,6 +64,8 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **Windows and Linux builds are unsigned and tested only occasionally.** They are built on GitHub Actions for every release.
 
+**Vaults and backups from Hypha 0.99 cannot be opened or restored by this version.** Transfer them with Hypha 1.1.0 on a desktop first, then update.
+
 **iPad layout is tested mainly in the simulator.** Expect occasional layout rough edges compared to iPhone and macOS.
 
 **Large backups on iPhone can hit iOS memory limits.** Restoring a very large backup (thousands of notes) directly inside the iOS app can be terminated by iOS for memory; restore large vaults on a desktop computer and pair the phone.
@@ -72,7 +74,7 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 **A notes-only backup of a very large vault needs a current version to restore.** Releases up to 1.3.2 read only a notes-only backup that fits one data file (about 8 MB).
 
-**Desktop notifications require Hypha to be running.** macOS, Windows, and Linux receive no notifications while the app is quit.
+**Desktop notifications require Hypha to be running.** macOS, Windows, and Linux receive no notifications while the app is quit. A reminder in a vault that has no open window does not alert either, even while Hypha runs.
 
 **Desktop "Reclaim storage" compaction pauses vault writes while running** and checks for free disk space of twice the vault's size before running `VACUUM` on the vault's projection and local databases.
 
@@ -82,9 +84,11 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 ## Editor & feature edge cases
 
-**Apple Intelligence features require compatible Apple hardware with Apple Intelligence turned on.** Title suggestions, picture descriptions, daily summaries, and smart Product photo capture run strictly on-device via Apple Intelligence and are not available on Windows, Linux, or unsupported Macs/iPhones. Picture text (OCR) uses Apple Vision on macOS and iOS; Windows and Linux index PDF text layers only (not scanned PDFs).
+**Language, picture and speech features need a model on the device.** On an iPhone or iPad, title suggestions, picture descriptions, daily summaries and smart Product photo capture need Apple Intelligence; an unsupported device does not have them. A computer without Apple Intelligence needs a model server on the same computer or a model downloaded under *Settings → Language models* (about 2.3 GB for text, 1.5 GB for pictures and handwriting, 0.6 GB for speech). On Windows and Linux, picture text (OCR) and transcription also need these, and the downloaded models run on the CPU; their speed there has not been measured.
 
-**Daily summaries run while the app is open.** On macOS the summary runs at the set time while Hypha is running and unlocked; on iOS a notification prompts you to open and unlock the app so the summary can be written. A note counts for the day it was last edited.
+**A scanned PDF without a text layer is not searchable.** A PDF is indexed from its text layer only.
+
+**Daily summaries run while the app is open, and only on a device with Apple Intelligence.** A downloaded model or a local model server does not bring them to Windows, Linux or an older Mac yet. On the desktop the summary runs at the set time while Hypha is running and unlocked; on iOS a notification prompts you to open and unlock the app so the summary can be written. A note counts for the day it was last edited.
 
 **Inline `$math$` is kept as code, not rendered as a formula.** Pasted or imported `$x^2$` becomes inline code (and `$$` becomes a code block). Four-space indentation is treated as code only during Markdown import or when the paste contains other Markdown.
 
@@ -130,6 +134,6 @@ If something here is a dealbreaker for you, that is the right reaction, and sayi
 
 Decisions that are sometimes mistaken for oversights:
 
-- **No telemetry, analytics, or crash reporting of Hypha's own.** Everything that leaves a device is a feature you turned on or an action you took: sync with devices and relays you paired (internet discovery contacts Hyperswarm's public bootstrap nodes at `hyperdht.org`, which see your IP and device public key); optional hosted-relay enrolment; optional weather; optional photo place names / Quick Capture location on iOS; web clipping; chat link previews; embedded pages and external images; update checks and release notes from GitHub; and publishing to your own S3 bucket.
+- **No telemetry, analytics, or crash reporting of Hypha's own.** Everything that leaves a device is a feature you turned on, an action you took, or one of the two that run without asking (update checks, and publication look-ups, which you can turn off): sync with devices and relays you paired (internet discovery contacts Hyperswarm's public bootstrap nodes at `hyperdht.org`, which see your IP and device public key); optional hosted-relay enrolment; optional weather; optional photo place names / Quick Capture location on iOS; web clipping; chat link previews; embedded pages and external images; calendars you subscribe to; publication look-ups by identifier; web searches for selected text; model downloads you start; update checks and release notes from GitHub; and publishing to your own S3 bucket.
 - **No account, no cloud, no server.** There is nothing to sign up for.
 - **No web version.**
