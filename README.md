@@ -30,7 +30,7 @@ central server required.
   conflicts.
 - **Links are relations.** A note→note link (typed with `@` or `[[`), an inline
   `#tag` chip, a notebook, a reminder and an attachment are edges in one
-  relation table (alongside a note's highlight colour) — so backlinks come free,
+  relation table — so backlinks come free,
   and links converge across devices by the same rules as everything else. Link
   to a note that does not exist yet and hypha writes it for you, inheriting the
   tags and notebooks of the note you linked from.
@@ -42,12 +42,15 @@ central server required.
   to **Literature** works with citations, shelves and bibliographies.
 - **Note types and typed properties.** A note can be a Movie, Literature, a Recipe,
   an Event or a type you make, with its own properties under the title. A web
-  clip is typed by what the page is and its details filled in from the page —
-  on a Mac or an iPhone with Apple Intelligence, by the on-device model.
+  clip is typed by what the page is and its details filled in from the page,
+  where the device has a language model by that model.
 - **Views.** Every notebook, tag, highlight or type page has saved views — a
   list, cards, a table with a column per property, a board in columns made
   from a property, a calendar by a date property — and the Tasks page has a
   board and a calendar of its own. Views sync; the phone shows them as chips.
+- **Tasks where they belong.** A Project, an Area, a Contact or any type you let
+  collect gathers the tasks that link to it, wherever they were written; weekly
+  and monthly Tidy reviews and a Weekly Task Check help file and reschedule.
 - **A map of your notes.** The relation table is a graph, so it can be drawn:
   the note map lays out notes and the edges between them, per vault, with the
   view options it remembers for each.
@@ -63,10 +66,21 @@ central server required.
 - **Chat and comments.** A vault-wide chat between the people whose devices
   share the vault, and comment threads anchored to a passage of a note that
   follow the text through edits. Messages are sealed and signed like notes.
+  A device joins a shared vault as Owner, Member or read-only Guest.
 - **Content-addressed attachments.** Images, video, audio, PDFs, EPUBs and documents
   are stored as deduplicated ciphertext blobs, transferred in chunks, and can
   carry tags, notebooks and highlights of their own. Text in a picture and words
-  in a recording are read on the device and made searchable.
+  in a recording are read on the device and made searchable (on Windows and
+  Linux once the optional models below are set up).
+- **Language models on your own hardware.** Title suggestions, web-clip filling
+  and day summaries use Apple Intelligence on a Mac, iPhone or iPad that has it.
+  For everything but the day summaries, a desktop without it can use a model server you run on the
+  same computer, or models it downloads when you ask (Qwen3 4B for text,
+  Qwen3-VL 2B for pictures and handwriting, Whisper for speech). iPhone and iPad
+  use Apple's frameworks only. There is no cloud model.
+- **Local MCP (desktop, off by default).** AI agents on the same computer can
+  work in the vaults you allow, over a loopback-only server with named keys and
+  separate permissions; every web publish by an agent waits for your approval.
 - **Notes that come to you.** Reminders that fire natively on both platforms,
   daily notes as a continuous stream with the events of calendars you
   subscribe to, note history you can restore from,
