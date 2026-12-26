@@ -34,8 +34,7 @@ Claiming precisely matters more here than claiming strongly.
   `sqlite3mc` on iOS) with all synced content chunks sealed using
   XChaCha20-Poly1305 AEAD bound to scope, epoch, author, and item id.
   Attachments live inside `truth.sqlite` as sealed manifests and ≤ 1 MiB
-  encrypted chunks addressed by ciphertext digest (files over 4 MiB are split
-  into 1 MiB chunks).
+  encrypted chunks addressed by ciphertext digest.
 - **Hybrid post-quantum key confidentiality (X-Wing: ML-KEM-768 + X25519).**
   Every vault read key wrap, pairing discovery secret, and hosted subscription
   key uses the X-Wing hybrid KEM (`draft-connolly-cfrg-xwing-kem` via
@@ -68,10 +67,13 @@ Claiming precisely matters more here than claiming strongly.
   and authenticating callers with `sha256`-hashed per-key bearer tokens stored
   at `0600` in `local-mcp.json`). Access is gated by device-global vault
   checkboxes (all off by default; unchecked vaults are invisible), per-key
-  permission flags (`read`, `editNotes`, `trash`, `chat`), and vault membership
-  roles; locked vaults return `423` without unlocking or prompting Touch ID,
-  and permanent purge, raw SQL, membership, backup, and S3 publish are never
-  exposed. On a shared multi-user machine, another OS user could theoretically
+  permission flags (`read`, `editNotes`, `manageNotebooks`, `manageTags`,
+  `reminders`, `trash`, `chat`, `publish`; a new key has only `read`), and vault
+  membership roles; locked vaults return `423` without unlocking or prompting
+  Touch ID. With `publish`, an agent can put a note on your own web storage, and
+  each publish waits for you to allow it in a native dialog; the storage
+  credentials are never exposed. Permanent purge of a note, raw SQL, membership,
+  and backup are never exposed. On a shared multi-user machine, another OS user could theoretically
   bind the configured loopback port before Hypha starts; use a private user
   account or keep Local MCP off on shared machines. Treat note bodies and chat
   messages as untrusted text (indirect prompt injection) and grant write/chat
@@ -82,9 +84,12 @@ Claiming precisely matters more here than claiming strongly.
   on Windows it reported through Windows event tracing until 0.99.46; ONNX
   Runtime was removed permanently in 0.99.47), and the optional hosted beta
   relay/enrolment service sees your public enrolment and device keys, vault
-  scope IDs and discovery keys, byte volumes, and IP address. Everything else
-  that leaves a device is a feature you turned on or an action you took; the
-  known-limitations page lists them.
+  scope IDs and discovery keys, byte volumes, and IP address. Two features are on
+  from the start and also run by themselves: the desktop's update check, and the
+  look-up of a publication by its DOI or ISBN in open catalogues (off under
+  Settings → Capture & web clips). Everything else that leaves a device is a
+  feature you turned on or an action you took; `docs/PRIVACY-POLICY.md` lists
+  each one.
 
 **What is not protected, and you should assume is readable**
 
@@ -128,8 +133,9 @@ Claiming precisely matters more here than claiming strongly.
   XSS).** Although vault keys live in the desktop Vault Host process and the
   native iOS host rather than the renderer/WebView, a script running inside an
   unlocked window can still call the vault API to read notes while the vault is
-  unlocked. Disabling Touch ID / Face ID unlock in Settings requires biometric
-  confirmation on macOS and iOS so a page script cannot silently disarm lock
+  unlocked. Disabling Touch ID / Face ID unlock in Settings requires the device
+  owner's confirmation on macOS and iOS (Touch ID / Face ID, or the password or
+  passcode) so a page script cannot silently disarm lock
   protection. Synced note content is treated as untrusted input (external images
   are not fetched without consent; embeds cannot open windows or take
   permissions).
