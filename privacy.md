@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **hypha**
-Last updated: 7 December 2026
+Last updated: 26 December 2026
 
 <!--
   THIS FILE IS THE SOURCE. It is published at
@@ -74,8 +74,10 @@ Two things have to be disclosed against that list:
   one thing run by the developer that your device talks to, and only if you
   enter a code under Settings → Sync. Its enrolment service sees your enrolment
   key's public half, the vault scope IDs and discovery keys you enrol (neither
-  opens any content), stored byte volumes, and your IP address (its web
-  server's own logs included). The relay itself sees those scope IDs and
+  opens any content), each enrolled vault's signed membership history (its
+  devices' public keys, their roles, and who added or removed them), your plan,
+  stored byte volumes, and your IP address (its web server's own logs
+  included). The relay itself sees those scope IDs and
   discovery keys, your devices' public keys, connection timings and byte
   volumes, your IP address, and op headers (such as item IDs and whether a
   change is flagged as a chat message, comment, or mention for wake pushes). It
@@ -100,10 +102,11 @@ vault display names and icons (for the vault switcher and the iOS Share sheet),
 app-level preferences (such as language, chosen backup folder paths, and sync
 or biometric switches), and individual words you choose to add with *Learn
 spelling* — is stored unencrypted on your own device. It never leaves your
-devices. Temporary files created when you open an attachment in another app are
-kept in a private temporary folder and cleaned up automatically, and reminder
-text is sent to the operating system's notification store only if you turn on
-*Show reminder details in notifications* (off by default). This is documented in
+devices. Temporary files created when you open an attachment in another app, or
+when the system reads the text of a picture or recording, are kept in a private
+temporary folder and cleaned up automatically, and reminder text is sent to the
+operating system's notification store only if you turn on *Reminder details*
+under Settings → Reminder notifications (off by default). This is documented in
 the app's known-limitations page.
 
 ## Synchronisation
@@ -133,15 +136,31 @@ them, peer to peer. There is no intermediary server that holds a copy.
 If you never pair a second device, Hypha makes no network connections for
 synchronisation at all.
 
-## On-device Apple Intelligence
+## On-device language models
 
-On a Mac or iPhone with Apple Intelligence (macOS 27 / iOS 27), Hypha uses the
-system's **on-device** language model for three things, and never a server — not
-Apple's Private Cloud Compute, not anyone else's:
+On a Mac, iPhone or iPad with Apple Intelligence (macOS 27 / iOS 27), Hypha uses
+the system's **on-device** language model, and never a server — not Apple's
+Private Cloud Compute, not anyone else's. On a Mac or PC you can also choose,
+under Settings → Language models, models that Hypha downloads when you ask and
+runs on that computer (*Model downloads* below), or a model server you run
+yourself on that same computer. Hypha connects to such a server only at the
+computer's own address (`localhost`) and skips models whose name marks them as
+cloud models; what your server does with a request after that is up to it. The
+models are used for:
 
 - **Pictures in notes** get a one-sentence description of what they show, so
-  search can find them. The text in a picture is read by the operating system's
-  text recognition, also on the device.
+  search can find them. The text in a picture and the handwriting on a
+  whiteboard are read on the device too, by the operating system or by the model
+  you chose.
+- **Recordings and dictation** are turned into text on the device, by the
+  operating system's on-device speech recognition or by the model you chose. The
+  audio is not sent to Apple or anyone else.
+- **Talking to hypha** (iPhone): what you say is turned into text on the device,
+  and the sound is not kept. To answer, Apple's on-device model reads your
+  question and short passages of your notes, and the iPhone's own voice reads the
+  answer aloud. The sentence is kept in a file iOS protects until it is
+  answered, put into a note or discarded, and for at most about a week. Nothing
+  is written into your notes unless you tap to do so.
 - **Web clips** of pages that do not say what they are: the model reads the
   clipped page, decides which of your note types it fits, copies the facts the
   page states into the note's properties and writes a short summary. Values the
@@ -152,10 +171,11 @@ Apple's Private Cloud Compute, not anyone else's:
   summary into your daily note. The list of open and finished tasks next to it
   is taken from your notes, not from the model. The notification that brings
   you there carries a fixed text and nothing from your notes.
+- **Suggestions**: titles, theme names, and the tasks and reviews in Tidy.
 
-Nothing in any of these cases leaves the device. The descriptions, properties and
-summaries are part of your notes: encrypted, and synced to your other devices
-like the rest of the note.
+In none of these cases does Hypha send anything off the device. The
+descriptions, properties and summaries are part of your notes: encrypted, and
+synced to your other devices like the rest of the note.
 
 **Note types** (Movie, Recipe, and the ones you make): their names, field
 labels, and every note's property values are encrypted inside your vault with
@@ -163,8 +183,9 @@ XChaCha20-Poly1305 under your vault's keys, just like note titles and bodies.
 
 ## Optional features that make network connections
 
-These are off unless you turn them on or use them, and each is listed because it
-is the only way data leaves your device:
+These are off unless you turn them on or use them — update checks and publication
+data, which are on from the start, say so below — and each is listed because it is
+the only way data leaves your device:
 
 - **Update checks.** The desktop app checks for a new version by requesting a
   file from GitHub. This reveals your IP address to GitHub, as visiting any web
@@ -189,6 +210,12 @@ is the only way data leaves your device:
   phone's APNs token, the delivery time, and the generic alert text. Off by
   default; there is no separate push gateway — pushes are served only by a relay
   entitled to sync that vault.
+- **Model downloads, on a Mac or PC.** When you press Download under Settings →
+  Language models, Hypha fetches that model's files (about 0.5 to 2.3 GB) from
+  Hugging Face (`huggingface.co`), which sees your IP address and which model you
+  asked for. Nothing is downloaded unasked, and nothing from your notes is sent.
+  On an Apple device the system may fetch its own speech model from Apple the
+  first time a recording is turned into text; the recording stays on the device.
 - **Semantic search.** Its engine and model ship inside the app and run
   entirely on your device; no note text is sent anywhere. (From 0.99.47 until
   1.0.0 the app carried no such engine and semantic search was off.)
@@ -197,8 +224,8 @@ is the only way data leaves your device:
   says what it is about (a film, a recipe, a book, a product, an event), Hypha
   reads that from the page itself and fills in the note's properties; for such
   a page it also fetches the page's main picture once, to use as the note's
-  cover. No other site is asked for anything — details the page does not state
-  stay empty.
+  cover. No other site is asked for anything, except for publications (next
+  entry) — details the page does not state stay empty.
   Some sites refuse every request that does not come from a web browser. When
   a site refuses Hypha that way, the Mac and PC apps open the page once more in
   a hidden browser window of their own: the page's scripts run and its
@@ -206,6 +233,19 @@ is the only way data leaves your device:
   microphone, location or notifications or start a download, no video, audio,
   fonts or styles are loaded, and the cookies it sets are kept apart from the
   rest of Hypha and thrown away when Hypha quits.
+- **Publication data.** When you save a book or article, or a PDF or e-book in
+  your vault names one, Hypha looks up its details by its identifier (DOI, ISBN,
+  or a PubMed, OpenAlex or German National Library number). That identifier, and
+  nothing else from your notes, goes to Crossref (`api.crossref.org`), OpenAlex
+  (`api.openalex.org`), the German National Library (`services.dnb.de`) and lobid
+  (`lobid.org`); they see your IP address and can tell which work you looked up.
+  This is on by default and also runs without asking, for example when you add a
+  PDF or import a work's reference list; turn it off with *Look up publication
+  data* under Settings → Capture & web clips. If you keep the PDF option ticked
+  when saving a work, its PDF is downloaded from the site that hosts it.
+- **Searching the web for selected text.** If you choose *Search the web for …*
+  on text you selected, your browser opens the search engine set under Settings →
+  Editor (DuckDuckGo unless you change it) with that text.
 - **Link previews in chat.** When you paste a link into the vault's chat, your
   device fetches the first part of that page to make the card (title,
   description, picture); the site sees your IP address, as visiting it would.
@@ -225,9 +265,10 @@ is the only way data leaves your device:
 - **Weather in daily notes.** A daily note can record its day's weather. To do
   that Hypha sends a position and a date to [Open-Meteo](https://open-meteo.com),
   a weather service, and nothing else — no identifier, no note text. The
-  position is either a place you typed under Settings → General, or, if you
-  allow it, your device's location reduced to about a kilometre before it is
-  stored or sent. Nothing is sent until you have done one of those two things;
+  position is either a place you chose under Settings → Daily notes — what you
+  type to find it is sent to Open-Meteo's place search — or, if you allow it,
+  your device's location reduced to about a kilometre before it is stored or
+  sent. Nothing is sent until you have done one of those two things;
   the switch beside them turns the feature off. Open-Meteo sees your IP
   address, as any site you visit does.
 - **Calendar subscriptions.** Under Settings → Calendars you can give a Mac
@@ -253,31 +294,38 @@ is the only way data leaves your device:
   on that computer only, like a subscribed calendar's above. Remove the
   account's last calendar and the token is deleted; you can also withdraw
   hypha's access in your Microsoft account at any time.
-- **A photo's place, on iPhone and iPad.** With "Note where I captured it" on,
-  the place a photo was taken is given a name by Apple's geocoder, which is
-  sent a position rounded to about a kilometre — when you open the photo's
-  Info, and for a photo taken through Quick capture. With it off, nothing is
-  sent and the place stays rounded coordinates.
+- **The place of a quick capture or photo, on iPhone and iPad.** With *Record the
+  place* on (Settings → Capture & web clips, off by default), the place is given
+  a name by Apple's geocoder, which is sent a position rounded to about a
+  kilometre — when you make a quick capture, and when you open a photo's Info.
+  With it off, nothing is sent and a photo's place stays rounded coordinates.
 - **Local MCP server, on desktop.** Off by default, under Settings → Local MCP.
   When enabled, programs on this computer presenting an API key you created can
-  read or edit notes, or post in chat, within the vaults you checked on this
-  device while those vaults are open and unlocked. Nothing leaves the device by
-  itself; if you connect an external AI agent, whatever that agent sends to its
-  own model provider is governed by that agent's policy, not Hypha's.
+  read the vaults you checked on this device while those vaults are open and
+  unlocked and, where you allowed it for that key, change them: edit notes,
+  notebooks, tags and reminders, use the trash, post in chat, or publish a note to
+  your own web storage, which you confirm each time. Nothing else leaves the device
+  by itself; if you connect an external AI agent, whatever that agent sends to
+  its own model provider is governed by that agent's policy, not Hypha's.
 
 ## Permissions the app asks for
 
 - **Local network** — to find and connect to your other devices on the same
   Wi-Fi. Declining it means local sync will not work; everything else does.
-- **Camera** — only to scan the pairing code when you add a device.
-- **Microphone / Photo library** — only when you choose to attach something.
+- **Camera** — only when you take a photo or video for a note, scan a document,
+  or scan the pairing code when you add a device.
+- **Microphone / Photo library** — only when you choose to record, dictate, talk
+  to hypha or attach something.
+- **Speech recognition** — to turn what you record, dictate or say to hypha into
+  text, on the device.
+- **Face ID** — only if you turn on unlocking a vault with it.
 - **Notifications** — when you first set a reminder, or turn on "Notify me
   about new messages" for a vault. Declining it means no reminder and no
   message notification is shown; everything else works.
-- **Location** — only if you press *Use my location* under Settings → General,
-  or turn on "Note where I captured it" on an iPhone or iPad, and only at
-  reduced accuracy. It is used for the weather line in daily notes and for a
-  photo's place name, and for nothing else. Declining it leaves everything else
+- **Location** — only if you press *Use my location* under Settings → Daily notes,
+  or turn on *Record the place* on an iPhone or iPad, and only at reduced
+  accuracy. It is used for the weather line in daily notes and for the place of a
+  quick capture or photo, and for nothing else. Declining it leaves everything else
   working; you can still type a place instead.
 
 None of these send data anywhere except location, which goes to the weather
@@ -295,8 +343,11 @@ Hypha has no advertising, no attribution frameworks and no analytics
 providers. The third parties it talks to on your behalf are the ones listed
 above, each only for the feature named: the weather service and Apple's
 geocoder (a coarse position), GitHub (update checks and release notes), the
-DHT's entry nodes and the peers and relays of your vault (sync), the sites you
-clip, preview or embed, and the storage you publish to. The developer receives
+DHT's entry nodes and the peers and relays of your vault (sync), Apple's push
+service (notifications), Hugging Face (model downloads), Crossref, OpenAlex, the
+German National Library and lobid (publication data), the search engine you
+choose, the calendars you subscribe to, the sites you clip, preview or embed, and
+the storage you publish to. The developer receives
 nothing, except through the beta relay service if you enrol in it.
 
 ## Your rights
